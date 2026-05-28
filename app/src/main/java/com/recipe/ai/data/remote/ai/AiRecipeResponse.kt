@@ -22,7 +22,9 @@ data class RecipeSuggestion(
     val difficulty: String,
     val ingredients: List<IngredientSuggestion>,
     val steps: List<String>,
-    val tips: String? = null
+    val tips: String? = null,
+    val servings: Int = 1,
+    val health_label: String? = null
 )
 
 /**
@@ -65,6 +67,8 @@ fun RecipeSuggestion.toDomain(source: String = "ai_smart"): com.recipe.ai.domain
         },
         steps = steps,
         tips = tips,
-        source = source
+        source = source,
+        servings = servings,
+        healthLabel = health_label
     )
 }
