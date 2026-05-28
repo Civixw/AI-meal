@@ -22,7 +22,7 @@ import com.recipe.ai.ui.recommendation.components.RecipeTag
 @Composable
 fun RecommendationScreen(
     mealType: MealType = MealType.LUNCH,
-    onRecipeClick: (Long) -> Unit = {},
+    onRecipeClick: (Long, MealType) -> Unit = { _, _ -> },
     onBack: () -> Unit = {},
     viewModel: RecommendationViewModel = hiltViewModel()
 ) {
@@ -131,7 +131,7 @@ fun RecommendationScreen(
                         RecipeCard(
                             recipe = recipe,
                             tag = tag.displayName,
-                            onCardClick = { onRecipeClick(recipe.id) },
+                            onCardClick = { onRecipeClick(recipe.id, mealType) },
                             modifier = Modifier.padding(bottom = 24.dp)
                         )
                     }

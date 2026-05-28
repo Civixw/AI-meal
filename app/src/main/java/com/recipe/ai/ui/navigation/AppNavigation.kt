@@ -35,7 +35,7 @@ object Routes {
     const val CAMERA = "camera"
     const val RECOMMENDATION = "recommendation"
     const val RECOMMENDATION_WITH_MEAL = "recommendation/{mealType}"
-    const val RECIPE_DETAIL = "recipe_detail/{recipeId}"
+    const val RECIPE_DETAIL = "recipe_detail/{recipeId}/{mealType}"
     const val HISTORY = "history"
     const val SETTINGS = "settings"
 }
@@ -109,7 +109,7 @@ fun AppNavigation(userPreferences: UserPreferences) {
                     }
                     navController.navigate("recommendation/${mealType.name}")
                 },
-                onRecipeClick = { id -> navController.navigate("recipe_detail/$id") },
+                onRecipeClick = { id, mealType -> navController.navigate("recipe_detail/$id/${mealType.name}") },
                 onHistoryClick = { navController.navigate(Routes.HISTORY) },
                 onSettingsClick = { navController.navigate(Routes.SETTINGS) }
             )
@@ -123,7 +123,7 @@ fun AppNavigation(userPreferences: UserPreferences) {
 
             RecommendationScreen(
                 mealType = mealType,
-                onRecipeClick = { id -> navController.navigate("recipe_detail/$id") },
+                onRecipeClick = { id, mealType -> navController.navigate("recipe_detail/$id/${mealType.name}") },
                 onBack = { navController.popBackStack() }
             )
         }
@@ -131,13 +131,26 @@ fun AppNavigation(userPreferences: UserPreferences) {
         composable(Routes.RECOMMENDATION) {
             RecommendationScreen(
                 mealType = MealType.LUNCH,
-                onRecipeClick = { id -> navController.navigate("recipe_detail/$id") },
+                onRecipeClick = { id, mealType -> navController.navigate("recipe_detail/$id/${mealType.name}") },
                 onBack = { navController.popBackStack() }
             )
         }
         // Placeholder routes for screens not yet implemented
         composable(Routes.CAMERA) { Text("拍照识食材 - 开发中") }
-        composable(Routes.RECIPE_DETAIL) { Text("菜谱详情 - 开发中") }
+        composable(
+            route = Routes.RECIPE_DETAIL,
+            arguments = listOf(
+                navArgument("recipeId") { type = NavType.LongType },
+                navArgument("mealType") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val recipeId = backStackEntry.arguments?.getLong("recipeId") ?: return@composable
+            val mealTypeString = backStackEntry.arguments?.getString("mealType") ?: "LUNCH"
+            val mealType = try { MealType.valueOf(mealTypeString) } catch (e: Exception) { MealType.LUNCH }
+
+            // CTA: temporarily use placeholder until RecipeDetailScreen is created in Task 6
+            Text("菜谱详情 - 开发中")
+        }
         composable(Routes.HISTORY) { Text("历史记录 - 开发中") }
         composable(Routes.SETTINGS) {
             SettingsScreen(

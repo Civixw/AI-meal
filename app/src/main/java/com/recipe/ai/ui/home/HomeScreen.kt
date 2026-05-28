@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.recipe.ai.domain.model.MealType
 import com.recipe.ai.ui.home.components.CalorieProgressRing
 import com.recipe.ai.ui.home.components.MealCard
 
@@ -28,7 +29,7 @@ import com.recipe.ai.ui.home.components.MealCard
 fun HomeScreen(
     onCameraClick: () -> Unit,
     onRecommendClick: () -> Unit,
-    onRecipeClick: (Long) -> Unit,
+    onRecipeClick: (Long, MealType) -> Unit,
     onHistoryClick: () -> Unit,
     onSettingsClick: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
@@ -161,7 +162,7 @@ fun HomeScreen(
                             recipe = recipe,
                             isCompleted = recipe != null,
                             onRecommend = onRecommendClick,
-                            onView = { recipe?.let { onRecipeClick(it.id) } }
+                            onView = { recipe?.let { onRecipeClick(it.id, mealType) } }
                         )
                     }
 
