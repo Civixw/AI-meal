@@ -3,7 +3,9 @@ package com.recipe.ai.data.remote.ai
 import com.google.gson.Gson
 import com.recipe.ai.data.local.datastore.SecurePreferences
 import com.recipe.ai.data.local.datastore.UserPreferences
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -39,18 +41,20 @@ class AiService @Inject constructor(
         val request = ChatRequest(model = model, messages = messages)
         val json = gson.toJson(request)
 
-        val httpRequest = Request.Builder()
-            .url("$baseUrl/chat/completions")
-            .addHeader("Authorization", "Bearer $apiKey")
-            .addHeader("Content-Type", "application/json")
-            .post(json.toRequestBody("application/json".toMediaType()))
-            .build()
+        return withContext(Dispatchers.IO) {
+            val httpRequest = Request.Builder()
+                .url("$baseUrl/chat/completions")
+                .addHeader("Authorization", "Bearer $apiKey")
+                .addHeader("Content-Type", "application/json")
+                .post(json.toRequestBody("application/json".toMediaType()))
+                .build()
 
-        val response = client.newCall(httpRequest).execute()
-        val body = response.body?.string() ?: throw Exception("Empty response")
-        if (!response.isSuccessful) throw Exception("API error ${response.code}: $body")
+            val response = client.newCall(httpRequest).execute()
+            val body = response.body?.string() ?: throw Exception("Empty response")
+            if (!response.isSuccessful) throw Exception("API error ${response.code}: $body")
 
-        return gson.fromJson(body, ChatResponse::class.java)
-            .choices.firstOrNull()?.message?.content ?: throw Exception("No content")
+            gson.fromJson(body, ChatResponse::class.java)
+                .choices.firstOrNull()?.message?.content ?: throw Exception("No content")
+        }
     }
 }
