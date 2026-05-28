@@ -152,7 +152,12 @@ fun AppNavigation(userPreferences: UserPreferences) {
             RecipeDetailScreen(
                 recipeId = recipeId,
                 mealType = mealType,
-                onBack = { navController.popBackStack() }
+                onBack = { navController.popBackStack() },
+                onNavigateHome = {
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(0) { inclusive = true }
+                    }
+                }
             )
         }
         composable(Routes.HISTORY) { Text("历史记录 - 开发中") }

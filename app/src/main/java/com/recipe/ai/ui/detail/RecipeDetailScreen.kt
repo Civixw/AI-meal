@@ -40,17 +40,13 @@ fun RecipeDetailScreen(
     recipeId: Long,
     mealType: MealType,
     onBack: () -> Unit,
+    onNavigateHome: () -> Unit = {},
     viewModel: RecipeDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
 
     LaunchedEffect(recipeId, mealType) {
         viewModel.loadRecipe(recipeId, mealType)
-    }
-
-    // Navigate back when done
-    LaunchedEffect(state.navigateBack) {
-        if (state.navigateBack) onBack()
     }
 
     // Error snackbar
@@ -477,7 +473,10 @@ fun RecipeDetailScreen(
             onDismissRequest = {},
             confirmButton = {
                 Button(
-                    onClick = { viewModel.dismissSuccessModal() },
+                    onClick = {
+                        viewModel.dismissSuccessModal()
+                        onNavigateHome()
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(24.dp),
                     colors = ButtonDefaults.buttonColors(
