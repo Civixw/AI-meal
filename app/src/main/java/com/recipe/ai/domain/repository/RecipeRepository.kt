@@ -23,17 +23,21 @@ class RecipeRepository @Inject constructor(
 
     fun getAllRecipes(): Flow<List<Recipe>> = recipeDao.getAllRecipes().map { list -> list.map { it.toDomain() } }
 
+    suspend fun updateRecipeImage(recipeId: Long, imageUrl: String?, imageLocalPath: String?) {
+        recipeDao.updateRecipeImage(recipeId, imageUrl, imageLocalPath)
+    }
+
     private fun RecipeEntity.toDomain(): Recipe {
         val ingredientType = object : TypeToken<List<Ingredient>>() {}.type
         val stepType = object : TypeToken<List<String>>() {}.type
         return Recipe(id = id, name = name, calories = calories, protein = protein, carbs = carbs, fat = fat,
             cookTime = cookTime, difficulty = RecipeDifficulty.valueOf(difficulty),
             ingredients = gson.fromJson(ingredients, ingredientType), steps = gson.fromJson(steps, stepType),
-            tips = tips, source = source)
+            tips = tips, source = source, imageUrl = imageUrl, imageLocalPath = imageLocalPath)
     }
 
     private fun Recipe.toEntity() = RecipeEntity(id = id, name = name, calories = calories, protein = protein,
         carbs = carbs, fat = fat, cookTime = cookTime, difficulty = difficulty.name,
         ingredients = gson.toJson(ingredients), steps = gson.toJson(steps), tips = tips, source = source,
-        createdAt = System.currentTimeMillis())
+        createdAt = System.currentTimeMillis(), imageUrl = imageUrl, imageLocalPath = imageLocalPath)
 }
