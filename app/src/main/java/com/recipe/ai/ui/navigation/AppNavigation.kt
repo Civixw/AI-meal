@@ -21,6 +21,7 @@ import com.recipe.ai.data.local.datastore.UserPreferences
 import com.recipe.ai.ui.onboarding.*
 import com.recipe.ai.ui.home.HomeScreen
 import com.recipe.ai.ui.recommendation.RecommendationScreen
+import com.recipe.ai.ui.detail.RecipeDetailScreen
 import com.recipe.ai.ui.settings.SettingsScreen
 import com.recipe.ai.domain.model.MealType
 import java.time.LocalTime
@@ -148,8 +149,11 @@ fun AppNavigation(userPreferences: UserPreferences) {
             val mealTypeString = backStackEntry.arguments?.getString("mealType") ?: "LUNCH"
             val mealType = try { MealType.valueOf(mealTypeString) } catch (e: Exception) { MealType.LUNCH }
 
-            // CTA: temporarily use placeholder until RecipeDetailScreen is created in Task 6
-            Text("菜谱详情 - 开发中")
+            RecipeDetailScreen(
+                recipeId = recipeId,
+                mealType = mealType,
+                onBack = { navController.popBackStack() }
+            )
         }
         composable(Routes.HISTORY) { Text("历史记录 - 开发中") }
         composable(Routes.SETTINGS) {
