@@ -14,5 +14,7 @@ data class Recipe(
     val tips: String? = null,
     val source: String = "ai_smart",
     val imageUrl: String? = null,
-    val imageLocalPath: String? = null
+    val imageLocalPath: String? = null,
+    val servings: Int = 1,
+    val healthLabel: String? = null
 )

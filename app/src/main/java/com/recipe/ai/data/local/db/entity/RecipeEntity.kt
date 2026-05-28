@@ -19,5 +19,7 @@ data class RecipeEntity(
     val source: String,
     val createdAt: Long,
     val imageUrl: String? = null,
-    val imageLocalPath: String? = null
+    val imageLocalPath: String? = null,
+    val servings: Int = 1,
+    val healthLabel: String? = null
 )
