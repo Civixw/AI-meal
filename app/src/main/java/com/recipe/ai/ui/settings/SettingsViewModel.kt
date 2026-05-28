@@ -72,13 +72,17 @@ class SettingsViewModel @Inject constructor(
             }
         }
         viewModelScope.launch {
-            userPreferences.apiBaseUrl.collect { baseUrl ->
-                _state.update { it.copy(apiBaseUrl = baseUrl) }
-            }
-        }
-        viewModelScope.launch {
-            userPreferences.modelName.collect { model ->
-                _state.update { it.copy(modelName = model) }
+            userPreferences.selectedVendorName.collect { name ->
+                val vendor = state.value.vendorList.find { it.name == name }
+                if (vendor != null) {
+                    _state.update {
+                        it.copy(
+                            selectedVendor = vendor,
+                            apiBaseUrl = vendor.baseUrl,
+                            modelName = vendor.textModel
+                        )
+                    }
+                }
             }
         }
         viewModelScope.launch {
@@ -162,7 +166,10 @@ class SettingsViewModel @Inject constructor(
             try {
                 _state.update { it.copy(isSaving = true) }
                 securePreferences.saveApiKey(apiKey)
-                userPreferences.setApiConfig(baseUrl, modelName)
+                val vendor = _state.value.selectedVendor
+                if (vendor != null) {
+                    userPreferences.setSelectedVendor(vendor.name)
+                }
                 _state.update {
                     it.copy(
                         apiBaseUrl = baseUrl,

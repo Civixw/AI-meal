@@ -14,9 +14,8 @@ class UserPreferences(private val context: Context) {
 
     companion object {
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
-        val API_BASE_URL = stringPreferencesKey("api_base_url")
         val API_KEY = stringPreferencesKey("api_key")
-        val MODEL_NAME = stringPreferencesKey("model_name")
+        val SELECTED_VENDOR = stringPreferencesKey("selected_vendor")
         val DARK_MODE = booleanPreferencesKey("dark_mode")
         val NOTIFICATIONS_ENABLED = booleanPreferencesKey("notifications_enabled")
         val DISPLAY_NAME = stringPreferencesKey("display_name")
@@ -26,11 +25,8 @@ class UserPreferences(private val context: Context) {
     val onboardingCompleted: Flow<Boolean> = context.dataStore.data
         .map { it[ONBOARDING_COMPLETED] ?: false }
 
-    val apiBaseUrl: Flow<String> = context.dataStore.data
-        .map { it[API_BASE_URL] ?: "https://api.openai.com/v1" }
-
-    val modelName: Flow<String> = context.dataStore.data
-        .map { it[MODEL_NAME] ?: "gpt-4o-mini" }
+    val selectedVendorName: Flow<String> = context.dataStore.data
+        .map { it[SELECTED_VENDOR] ?: "OpenAI" }
 
     val darkMode: Flow<Boolean> = context.dataStore.data
         .map { it[DARK_MODE] ?: false }
@@ -48,10 +44,26 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { it[ONBOARDING_COMPLETED] = completed }
     }
 
-    suspend fun setApiConfig(baseUrl: String, model: String) {
-        context.dataStore.edit {
-            it[API_BASE_URL] = baseUrl
-            it[MODEL_NAME] = model
+    suspend fun setSelectedVendor(name: String) {
+        context.dataStore.edit { it[SELECTED_VENDOR] = name }
+    }
+
+    suspend fun migrateVendorIfNeeded() {
+        val oldBaseUrl = context.dataStore.data.map {
+            it[stringPreferencesKey("api_base_url")] ?: ""
+        }.first()
+        if (oldBaseUrl.isNotBlank()) {
+            val vendorName = when {
+                oldBaseUrl.contains("dashscope") -> "阿里云 (DashScope)"
+                oldBaseUrl.contains("bigmodel") -> "智谱 GLM"
+                else -> "OpenAI"
+            }
+            val currentVendor = context.dataStore.data.map {
+                it[SELECTED_VENDOR]
+            }.first()
+            if (currentVendor == null) {
+                context.dataStore.edit { it[SELECTED_VENDOR] = vendorName }
+            }
         }
     }
 

@@ -34,8 +34,7 @@ class SettingsViewModelTest {
         aiConfigManager = mockk(relaxed = true)
         securePreferences = mockk(relaxed = true)
 
-        every { userPreferences.apiBaseUrl } returns flowOf("")
-        every { userPreferences.modelName } returns flowOf("")
+        every { userPreferences.selectedVendorName } returns flowOf("OpenAI")
         every { userPreferences.darkMode } returns flowOf(false)
         every { userPreferences.notificationsEnabled } returns flowOf(true)
         every { userPreferences.displayName } returns flowOf("")
@@ -43,7 +42,7 @@ class SettingsViewModelTest {
         every { securePreferences.apiKey } returns flowOf("")
         every { aiConfigManager.getVendors() } returns VendorPreset.all()
         coEvery { userPreferences.migrateApiKeyIfNeeded(any()) } just runs
-        coEvery { userPreferences.setApiConfig(any(), any()) } just runs
+        coEvery { userPreferences.setSelectedVendor(any()) } just runs
         every { userRepository.userProfile } returns flowOf(null)
 
         viewModel = SettingsViewModel(
@@ -75,7 +74,7 @@ class SettingsViewModelTest {
             testDispatcher.scheduler.advanceUntilIdle()
 
             coVerify { securePreferences.saveApiKey("sk-test") }
-            coVerify { userPreferences.setApiConfig("https://api.test.com/v1", "test-model") }
+            coVerify { userPreferences.setSelectedVendor("OpenAI") }
         }
 
     @Test

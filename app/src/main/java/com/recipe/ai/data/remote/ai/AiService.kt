@@ -16,12 +16,16 @@ class AiService @Inject constructor(
     private val client: OkHttpClient,
     private val gson: Gson,
     private val userPreferences: UserPreferences,
-    private val securePreferences: SecurePreferences
+    private val securePreferences: SecurePreferences,
+    private val aiConfigManager: AiConfigManager
 ) {
     suspend fun chat(messages: List<ChatMessage>): String {
-        val baseUrl = userPreferences.apiBaseUrl.first()
+        val vendorName = userPreferences.selectedVendorName.first()
+        val vendor = aiConfigManager.getVendors().find { it.name == vendorName }
+            ?: VendorPreset.all().first()
+        val baseUrl = vendor.baseUrl
         val apiKey = securePreferences.apiKey.first()
-        val model = userPreferences.modelName.first()
+        val model = vendor.textModel
 
         val request = ChatRequest(model = model, messages = messages)
         val json = gson.toJson(request)
