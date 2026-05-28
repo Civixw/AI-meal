@@ -421,54 +421,44 @@ fun RecipeDetailScreen(
                         }
                         Spacer(Modifier.height(12.dp))
                         recipe.steps.forEachIndexed { index, step ->
-                            Row(
+                            Card(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(vertical = 4.dp)
+                                    .padding(vertical = 4.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                colors = CardDefaults.cardColors(
+                                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                                ),
+                                border = CardDefaults.outlinedCardBorder(),
+                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
                             ) {
-                                // Step number circle
-                                Surface(
-                                    modifier = Modifier.size(44.dp),
-                                    shape = CircleShape,
-                                    color = MaterialTheme.colorScheme.primary
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(20.dp),
+                                    verticalAlignment = Alignment.Top
                                 ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            "${index + 1}",
-                                            style = MaterialTheme.typography.titleLarge,
-                                            color = MaterialTheme.colorScheme.onPrimary,
-                                            fontWeight = FontWeight.Bold
-                                        )
-                                    }
-                                }
-                                Spacer(Modifier.width(16.dp))
-                                // Step content card
-                                Card(
-                                    modifier = Modifier.weight(1f),
-                                    shape = RoundedCornerShape(12.dp),
-                                    colors = CardDefaults.cardColors(
-                                        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                                    ),
-                                    border = CardDefaults.outlinedCardBorder(),
-                                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                                ) {
-                                    Column(modifier = Modifier.padding(16.dp)) {
-                                        // Split step into title + body at first period
-                                        val parts = step.split(Regex("[。.]"), limit = 2)
-                                        Text(
-                                            parts[0].trim(),
-                                            style = MaterialTheme.typography.titleLarge,
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                        if (parts.size > 1 && parts[1].isNotBlank()) {
-                                            Spacer(Modifier.height(4.dp))
+                                    Surface(
+                                        modifier = Modifier.size(44.dp),
+                                        shape = CircleShape,
+                                        color = MaterialTheme.colorScheme.primary
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
                                             Text(
-                                                parts[1].trim(),
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                "${index + 1}",
+                                                style = MaterialTheme.typography.titleLarge,
+                                                color = MaterialTheme.colorScheme.onPrimary,
+                                                fontWeight = FontWeight.Bold
                                             )
                                         }
                                     }
+                                    Spacer(Modifier.width(16.dp))
+                                    Text(
+                                        text = step,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.weight(1f).padding(top = 8.dp)
+                                    )
                                 }
                             }
                         }
