@@ -123,7 +123,7 @@ class SettingsViewModel @Inject constructor(
         val apiKey = _state.value.apiKey
         viewModelScope.launch {
             _state.update { it.copy(isTestingConnection = true, connectionTestResult = null) }
-            val result = aiConfigManager.testConnection(vendor.baseUrl, apiKey)
+            val result = aiConfigManager.testConnection(vendor.baseUrl, apiKey, vendor.textModel)
             result.fold(
                 onSuccess = {
                     _state.update {

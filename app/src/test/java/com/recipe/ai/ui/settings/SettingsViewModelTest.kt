@@ -84,7 +84,7 @@ class SettingsViewModelTest {
     @Test
     fun `testConnection updates state on success`() =
         runTest {
-            coEvery { aiConfigManager.testConnection(any(), any()) } returns Result.success(true)
+            coEvery { aiConfigManager.testConnection(any(), any(), any()) } returns Result.success(true)
 
             viewModel.testConnection()
             testDispatcher.scheduler.advanceUntilIdle()
@@ -96,7 +96,7 @@ class SettingsViewModelTest {
     @Test
     fun `testConnection updates state on failure`() =
         runTest {
-            coEvery { aiConfigManager.testConnection(any(), any()) } returns
+            coEvery { aiConfigManager.testConnection(any(), any(), any()) } returns
                 Result.failure(Exception("连接失败"))
 
             viewModel.testConnection()

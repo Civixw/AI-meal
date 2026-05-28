@@ -31,18 +31,23 @@ class AiConfigManagerTest {
         server.enqueue(MockResponse().setResponseCode(200).setBody("""{}"""))
         server.start()
 
-        val result = manager.testConnection(server.url("/").toString().trimEnd('/'), "test-key")
+        val result = manager.testConnection(
+            server.url("/").toString().trimEnd('/'), "test-key", "test-model"
+        )
         assertTrue(result.isSuccess)
         assertEquals(true, result.getOrDefault(false))
     }
 
     @Test
-    fun `testConnection returns failure on non-200`() = runBlocking {
-        server.enqueue(MockResponse().setResponseCode(500))
+    fun `testConnection returns failure on 401`() = runBlocking {
+        server.enqueue(MockResponse().setResponseCode(401))
         server.start()
 
-        val result = manager.testConnection(server.url("/").toString().trimEnd('/'), "test-key")
+        val result = manager.testConnection(
+            server.url("/").toString().trimEnd('/'), "bad-key", "test-model"
+        )
         assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull()?.message?.contains("API Key 无效") == true)
     }
 
     @Test
