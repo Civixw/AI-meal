@@ -115,14 +115,41 @@
 5. 搜索 Unsplash → 下载图片 → 缓存本地 → 更新 Recipe
 6. UI 先展示文字，图片逐步填充
 
-### 8. 占位页面
+### 8. 菜谱详情（Recipe Detail）✅
+
+与 UI 设计稿对齐：
+
+| 组件 | 文件 | 说明 |
+|------|------|------|
+| RecipeDetailViewModel | `ui/detail/RecipeDetailViewModel.kt` | 加载菜谱、查询餐次状态、标记完成、弹窗管理 |
+| RecipeDetailScreen | `ui/detail/RecipeDetailScreen.kt` | Hero 图片+渐变遮罩、营养环形图、食材清单、烹饪步骤、成功弹窗 |
+| NutritionDonutChart | `RecipeDetailScreen.kt`（内部） | Canvas 绘制蛋白质/脂肪/碳水环形图，中心显示热量 |
+| NutritionBar | `RecipeDetailScreen.kt`（内部） | 单条营养素色标+数值 |
+
+详情页功能：
+- 顶部栏：返回箭头 + App 名称
+- Hero 区：全宽 16:9 食物图片 + 渐变遮罩 + 菜名 + 难度徽章（绿色）+ 时间徽章（橙色）
+- 营养 Bento：环形图（蛋白质/脂肪/碳水）+ 三大营养素条 + Quick Details（份数、健康标签）
+- 食材清单：带 checkbox 的食材列表（纯展示），分隔线分隔
+- 烹饪步骤：编号圆形（primary 色）+ 完整步骤文字，每步一张卡片
+- 底部固定栏：标记完成按钮（已完成的餐次显示绿色"已完成"且禁用）
+- 成功弹窗：庆祝图标 + "太棒了！" + 菜名 + "返回首页"按钮
+- 返回首页逻辑：清除回退栈直接跳转到首页，而非 popBack
+
+数据新增：
+- Recipe 模型新增 `servings: Int`（几人份）和 `healthLabel: String?`（健康标签，如 High Protein）
+- DB 版本 2→3，新增 servings 和 healthLabel 列
+- AI Prompt 和 Response 解析同步更新，AI 返回 servings + health_label
+
+路由：`recipe_detail/{recipeId}/{mealType}`，从首页餐次卡片或推荐结果进入。
+
+### 9. 占位页面
 
 以下页面已有路由占位，待后续实现：
 - 拍照识食材（Camera）
-- 菜谱详情（Recipe Detail）
 - 历史记录（History）
 
-### 9. 设置页 ✅
+### 10. 设置页 ✅
 
 完整的设置页面，与 UI 设计稿对齐：
 
@@ -213,6 +240,9 @@ app/src/main/java/com/recipe/ai/
     │   └── components/
     │       ├── CalorieProgressRing.kt
     │       └── MealCard.kt
+    ├── detail/
+    │   ├── RecipeDetailViewModel.kt
+    │   └── RecipeDetailScreen.kt
     ├── recommendation/
     │   ├── RecommendationViewModel.kt
     │   ├── RecommendationScreen.kt
@@ -233,26 +263,45 @@ app/src/main/java/com/recipe/ai/
 |--------|------|------|
 | P0 | 拍照识食材 | CameraX 拍照 + ML Kit 识别 + AI 确认 |
 | P0 | 智能推荐 | ✅ 已完成：根据档案推荐菜谱 + Unsplash 食物图片 |
-| P0 | 菜谱详情 | 营养环形图、食材清单、烹饪步骤、标记完成 |
+| P0 | 菜谱详情 | ✅ 已完成：营养环形图、食材清单、烹饪步骤、标记完成 |
 | P1 | 历史记录 | 周热量趋势图、每日三餐展开 |
-| P1 | 设置页 | 档案编辑 ✅、API 配置 ✅、主题切换 ✅、通知开关 ✅ |
+| P1 | 设置页 | ✅ 已完成：档案编辑、API 配置、主题切换、通知开关 |
 | P2 | 三餐动态调整 | 标记已完成后续餐次自动重新推荐 |
 | P2 | 周报统计 | 热量趋势、营养素分布 |
 
 ## 最近更新
 
+### 2026-05-28 菜谱详情页实现
+
+实现完整的菜谱详情页，从首页或推荐页进入，支持查看营养、食材、步骤并标记餐次完成。
+
+| 改动 | 文件 |
+|------|------|
+| Recipe 模型新增 servings/healthLabel 字段 | `Recipe.kt` |
+| RecipeEntity 新增对应列，DB 版本 2→3 | `RecipeEntity.kt`, `AppDatabase.kt` |
+| RecipeRepository 映射新字段 | `RecipeRepository.kt` |
+| AiRecipeResponse 新增 servings/health_label 解析 | `AiRecipeResponse.kt` |
+| PromptBuilder 新增 servings/health_label JSON 字段 | `PromptBuilder.kt` |
+| 导航路由改为 recipe_detail/{recipeId}/{mealType} | `AppNavigation.kt` |
+| HomeScreen、RecommendationScreen 更新 onRecipeClick 签名 | `HomeScreen.kt`, `RecommendationScreen.kt` |
+| 新建 RecipeDetailViewModel（加载/标记完成/弹窗） | `ui/detail/RecipeDetailViewModel.kt` |
+| 新建 RecipeDetailScreen（Hero/营养/食材/步骤/弹窗） | `ui/detail/RecipeDetailScreen.kt` |
+
+- **设计文档**：`docs/superpowers/specs/2026-05-28-recipe-detail-design.md`
+- **实现计划**：`docs/superpowers/plans/2026-05-28-recipe-detail.md`
+
 ### 2026-05-28 智能推荐多样性优化
 
 修复智能推荐反复推荐相同菜品的问题：
 - 新增 `getRecentRecipeNames` 查询，获取近 7 天推荐过的菜名（上限 20）
-- Prompt 中追加"近期已推荐过的菜品：xxx、xxx，请避免推荐以上菜品"
+- Prompt 中以"约束"形式告知 AI 避免重复，明确指示不要在 reason 中提及
 - temperature 从 0.7 调整为 0.9，提高输出多样性
 
 | 改动 | 文件 |
 |------|------|
 | RecipeDao 新增 getRecentRecipeNames 查询 | `RecipeDao.kt` |
 | RecipeRepository 新增 getRecentRecipeNames 方法 | `RecipeRepository.kt` |
-| PromptBuilder 新增 historyRecipes 参数，追加避免重复的 prompt | `PromptBuilder.kt` |
+| PromptBuilder 新增 historyRecipes 参数 + reason 字段指导 | `PromptBuilder.kt` |
 | RecommendationViewModel 查询近 7 天历史并传入 PromptBuilder | `RecommendationViewModel.kt` |
 | temperature 0.7 → 0.9 | `AiModels.kt` |
 
@@ -332,8 +381,10 @@ AI 智能推荐生成的菜谱自动匹配 Unsplash 食物照片，首次加载�
 - **设置页编辑设计**：`docs/superpowers/specs/2026-05-28-settings-edit-profile-design.md`
 - **AI 配置简化设计**：`docs/superpowers/specs/2026-05-28-simplify-ai-config-design.md`
 - **菜谱图片设计**：`docs/superpowers/specs/2026-05-28-recipe-images-design.md`
+- **菜谱详情设计**：`docs/superpowers/specs/2026-05-28-recipe-detail-design.md`
 - **UI 设计稿**：`UI设计.md`（HTML + Tailwind CSS，可浏览器预览）
 - **实现计划**：`docs/superpowers/plans/2026-05-27-ai-meal-planner.md`
 - **设置页编辑计划**：`docs/superpowers/plans/2026-05-28-settings-edit-profile.md`
 - **AI 配置简化计划**：`docs/superpowers/plans/2026-05-28-simplify-ai-config.md`
 - **菜谱图片计划**：`docs/superpowers/plans/2026-05-28-recipe-images.md`
+- **菜谱详情计划**：`docs/superpowers/plans/2026-05-28-recipe-detail.md`
