@@ -29,14 +29,15 @@ class PromptBuilder @Inject constructor() {
         val dailyCalories = estimateDailyCalories(userProfile)
 
         val historyLine = if (historyRecipes.isNotEmpty()) {
-            "\n近期已推荐过的菜品：${historyRecipes.joinToString("、")}\n请避免推荐以上菜品，尽量推荐不同的菜品。"
+            "\n约束：不要推荐以下菜品——${historyRecipes.joinToString("、")}。"
         } else ""
 
-        return """你是一个营养师兼厨师。推荐${mealName}菜谱。
-用户：BMI ${"%.1f".format(userProfile.bmi)}，目标$goalName，忌口${userProfile.restrictions.ifEmpty { "无" }}，口味${userProfile.tastePreferences.ifEmpty { "无" }}，每日${dailyCalories}kcal
+        return """你是一个营养师兼厨师。为用户的${mealName}推荐 2-3 道菜。
+用户信息：BMI ${"%.1f".format(userProfile.bmi)}，目标$goalName，忌口${userProfile.restrictions.ifEmpty { "无" }}，口味${userProfile.tastePreferences.ifEmpty { "无" }}，每日${dailyCalories}kcal
 今日已吃：$eatenMeals
 可用食材：${ingredients ?: "自由推荐"}$historyLine
-推荐 2-3 道菜，返回 JSON：{"recipes":[{"name":"","calories":0,"nutrients":{"protein":0,"carbs":0,"fat":0},"cook_time":"","difficulty":"简单","ingredients":[{"name":"","amount":""}],"steps":[""],"tips":"","servings":1,"health_label":""}],"reason":""}
+注意：reason 字段只写推荐理由（如营养搭配、口味偏好），不要提到"避免重复"或列出了哪些被排除的菜品。
+返回 JSON：{"recipes":[{"name":"","calories":0,"nutrients":{"protein":0,"carbs":0,"fat":0},"cook_time":"","difficulty":"简单","ingredients":[{"name":"","amount":""}],"steps":[""],"tips":"","servings":1,"health_label":""}],"reason":""}
 只返回 JSON。"""
     }
 
