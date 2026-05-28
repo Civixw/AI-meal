@@ -23,8 +23,8 @@ data class VendorPreset(
             VendorPreset(
                 name = "智谱 GLM",
                 baseUrl = "https://open.bigmodel.cn/api/paas/v4",
-                visionModel = "GLM-4V-Flash",
-                textModel = "GLM-4-Plus"
+                visionModel = "glm-4v-flash",
+                textModel = "glm-4-plus"
             )
         )
     }
