@@ -9,7 +9,6 @@ import com.recipe.ai.data.remote.ai.VendorPreset
 import com.recipe.ai.domain.model.*
 import com.recipe.ai.domain.repository.UserRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -41,7 +40,6 @@ sealed class ConnectionTestResult {
     data class Failure(val message: String) : ConnectionTestResult()
 }
 
-@OptIn(FlowPreview::class)
 @HiltViewModel
 class SettingsViewModel @Inject constructor(
     private val userRepository: UserRepository,
@@ -53,13 +51,9 @@ class SettingsViewModel @Inject constructor(
     private val _state = MutableStateFlow(SettingsState())
     val state: StateFlow<SettingsState> = _state
 
-    private val _baseUrlChanges = MutableSharedFlow<String>(extraBufferCapacity = 1)
-    private val _apiKeyChanges = MutableSharedFlow<String>(extraBufferCapacity = 1)
-
     init {
         loadSettings()
         loadUserProfile()
-        setupModelAutoFetch()
         migrateApiKey()
     }
 
@@ -109,31 +103,6 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    private fun setupModelAutoFetch() {
-        viewModelScope.launch {
-            _baseUrlChanges
-                .onSubscription { emit(_state.value.apiBaseUrl) }
-                .debounce(500)
-                .collect { url ->
-                    val key = _state.value.apiKey
-                    if (url.isNotBlank() && key.isNotBlank()) {
-                        fetchModels(url, key)
-                    }
-                }
-        }
-        viewModelScope.launch {
-            _apiKeyChanges
-                .onSubscription { emit(_state.value.apiKey) }
-                .debounce(500)
-                .collect { key ->
-                    val url = _state.value.apiBaseUrl
-                    if (url.isNotBlank() && key.isNotBlank()) {
-                        fetchModels(url, key)
-                    }
-                }
-        }
-    }
-
     private fun loadUserProfile() {
         viewModelScope.launch {
             userRepository.userProfile.collect { profile ->
@@ -144,12 +113,10 @@ class SettingsViewModel @Inject constructor(
 
     fun onBaseUrlChanged(url: String) {
         _state.update { it.copy(apiBaseUrl = url) }
-        _baseUrlChanges.tryEmit(url)
     }
 
     fun onApiKeyChanged(key: String) {
         _state.update { it.copy(apiKey = key) }
-        _apiKeyChanges.tryEmit(key)
     }
 
     fun onVendorSelected(vendor: VendorPreset) {
@@ -159,40 +126,6 @@ class SettingsViewModel @Inject constructor(
 
     fun onModelSelected(model: String) {
         _state.update { it.copy(modelName = model) }
-    }
-
-    fun refreshModels() {
-        val url = _state.value.apiBaseUrl
-        val key = _state.value.apiKey
-        if (url.isNotBlank() && key.isNotBlank()) {
-            fetchModels(url, key)
-        }
-    }
-
-    private fun fetchModels(baseUrl: String, apiKey: String) {
-        viewModelScope.launch {
-            _state.update { it.copy(isFetchingModels = true, modelFetchError = null) }
-            val result = aiConfigManager.fetchModels(baseUrl, apiKey)
-            result.fold(
-                onSuccess = { models ->
-                    _state.update {
-                        it.copy(
-                            availableModels = models,
-                            isFetchingModels = false,
-                            modelFetchError = null
-                        )
-                    }
-                },
-                onFailure = { error ->
-                    _state.update {
-                        it.copy(
-                            isFetchingModels = false,
-                            modelFetchError = error.message
-                        )
-                    }
-                }
-            )
-        }
     }
 
     fun testConnection(baseUrl: String, apiKey: String) {

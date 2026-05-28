@@ -48,28 +48,15 @@ fun SettingsScreen(
     var selectedModel by remember { mutableStateOf(state.modelName) }
     var apiKeyVisible by remember { mutableStateOf(false) }
     var vendorDropdownExpanded by remember { mutableStateOf(false) }
-    var modelDropdownExpanded by remember { mutableStateOf(false) }
     var isModelManualInput by remember { mutableStateOf(false) }
+
+    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.apiBaseUrl, state.apiKey, state.modelName) {
         baseUrl = state.apiBaseUrl
         apiKey = state.apiKey
         selectedModel = state.modelName
     }
-
-    LaunchedEffect(state.modelFetchError) {
-        if (state.modelFetchError != null) {
-            isModelManualInput = true
-        }
-    }
-
-    LaunchedEffect(state.availableModels) {
-        if (state.availableModels.isNotEmpty()) {
-            isModelManualInput = false
-        }
-    }
-
-    val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(state.saveSuccess, state.error) {
         if (state.saveSuccess) {
@@ -258,9 +245,7 @@ fun SettingsScreen(
                                 value = state.selectedVendor?.name ?: "请选择厂商",
                                 onValueChange = { },
                                 readOnly = true,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { vendorDropdownExpanded = true },
+                                modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(8.dp),
                                 trailingIcon = {
                                     Icon(Icons.Filled.KeyboardArrowDown, "展开")
@@ -269,6 +254,11 @@ fun SettingsScreen(
                                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
                                 )
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .matchParentSize()
+                                    .clickable { vendorDropdownExpanded = true }
                             )
                             DropdownMenu(
                                 expanded = vendorDropdownExpanded,
@@ -365,98 +355,27 @@ fun SettingsScreen(
 
                     // 4. 模型名称
                     Column {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                "模型名称",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.outline
-                            )
-                            TextButton(
-                                onClick = { viewModel.refreshModels() },
-                                enabled = baseUrl.isNotBlank() && apiKey.isNotBlank() && !state.isFetchingModels,
-                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
-                            ) {
-                                Icon(
-                                    Icons.Filled.Refresh,
-                                    contentDescription = "刷新模型列表",
-                                    modifier = Modifier.size(16.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Spacer(Modifier.width(4.dp))
-                                Text(
-                                    "刷新列表",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
+                        Text(
+                            "模型名称",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.outline
+                        )
                         Spacer(Modifier.height(4.dp))
-                        if (isModelManualInput) {
-                            OutlinedTextField(
-                                value = selectedModel,
-                                onValueChange = {
-                                    selectedModel = it
-                                    viewModel.onModelSelected(it)
-                                },
-                                placeholder = { Text("请输入模型名称") },
-                                singleLine = true,
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(8.dp),
-                                colors = OutlinedTextFieldDefaults.colors(
-                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                                )
+                        OutlinedTextField(
+                            value = selectedModel,
+                            onValueChange = {
+                                selectedModel = it
+                                viewModel.onModelSelected(it)
+                            },
+                            placeholder = { Text("请输入模型名称") },
+                            singleLine = true,
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = RoundedCornerShape(8.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
                             )
-                        } else {
-                            Box {
-                                OutlinedTextField(
-                                    value = selectedModel.ifEmpty { "请先配置 URL 和 Key" },
-                                    onValueChange = { },
-                                    readOnly = true,
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clickable { modelDropdownExpanded = state.availableModels.isNotEmpty() },
-                                    shape = RoundedCornerShape(8.dp),
-                                    trailingIcon = {
-                                        if (state.isFetchingModels) {
-                                            CircularProgressIndicator(
-                                                modifier = Modifier.size(20.dp),
-                                                strokeWidth = 2.dp
-                                            )
-                                        } else {
-                                            Icon(Icons.Filled.KeyboardArrowDown, "展开")
-                                        }
-                                    },
-                                    colors = OutlinedTextFieldDefaults.colors(
-                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                                    )
-                                )
-                                DropdownMenu(
-                                    expanded = modelDropdownExpanded && state.availableModels.isNotEmpty(),
-                                    onDismissRequest = { modelDropdownExpanded = false },
-                                    modifier = Modifier.fillMaxWidth(0.9f)
-                                ) {
-                                    state.availableModels.forEach { model ->
-                                        DropdownMenuItem(
-                                            text = { Text(model) },
-                                            onClick = {
-                                                selectedModel = model
-                                                viewModel.onModelSelected(model)
-                                                modelDropdownExpanded = false
-                                            },
-                                            leadingIcon = if (model == selectedModel) {
-                                                { Icon(Icons.Filled.CheckCircle, "已选", tint = MaterialTheme.colorScheme.primary) }
-                                            } else null
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        )
                     }
 
                     // 5. 连接测试结果
