@@ -1,0 +1,8 @@
+{"type":"click","text":"C\n    \n      混合使用（推荐）\n      数字类（年龄/身高/体重）用对话框，选择类（性别/目标/偏好）用底部弹窗，符合各自场景","choice":"mixed","id":null,"timestamp":1779940802337}
+{"type":"click","text":"C\n    \n      混合使用（推荐）\n      数字类（年龄/身高/体重）用对话框，选择类（性别/目标/偏好）用底部弹窗，符合各自场景","choice":"mixed","id":null,"timestamp":1779940809602}
+{"type":"click","text":"C\n    \n      混合使用（推荐）\n      数字类（年龄/身高/体重）用对话框，选择类（性别/目标/偏好）用底部弹窗，符合各自场景","choice":"mixed","id":null,"timestamp":1779940809685}
+{"type":"click","text":"C\n    \n      混合使用（推荐）\n      数字类（年龄/身高/体重）用对话框，选择类（性别/目标/偏好）用底部弹窗，符合各自场景","choice":"mixed","id":null,"timestamp":1779940810219}
+{"type":"click","text":"C\n    \n      混合使用（推荐）\n      数字类（年龄/身高/体重）用对话框，选择类（性别/目标/偏好）用底部弹窗，符合各自场景","choice":"mixed","id":null,"timestamp":1779940810385}
+{"type":"click","text":"A\n    \n      底部弹窗（Bottom Sheet）\n      从底部滑出，适合选项选择和标签多选，不打断浏览上下文","choice":"bottomsheet","id":null,"timestamp":1779941992231}
+{"type":"click","text":"B\n    \n      对话框（Dialog）\n      居中弹出，适合数字输入和确认操作，焦点更集中","choice":"dialog","id":null,"timestamp":1779941992991}
+{"type":"click","text":"C\n    \n      混合使用（推荐）\n      数字类（年龄/身高/体重）用对话框，选择类（性别/目标/偏好）用底部弹窗，符合各自场景","choice":"mixed","id":null,"timestamp":1779941993384}

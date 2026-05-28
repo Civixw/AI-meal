@@ -1,0 +1,246 @@
+# AI 智能食谱助手 — 开发进度
+
+## 项目信息
+
+- **项目名称**：AI 智能食谱（AiRecipe）
+- **包名**：`com.recipe.ai`
+- **技术栈**：Kotlin + Jetpack Compose + Material 3 + Room + Hilt + OkHttp
+- **最低 SDK**：Android 8.0 (API 26)
+- **目标 SDK**：Android 15 (API 35)
+
+## 已完成功能
+
+### 1. 项目基础架构 ✅
+
+| 组件 | 状态 | 说明 |
+|------|------|------|
+| Gradle 配置 | ✅ | 项目级 + 应用级 build.gradle.kts、版本目录 |
+| 依赖管理 | ✅ | Compose、Room、Hilt、CameraX、ML Kit、OkHttp |
+| Hilt DI | ✅ | DatabaseModule、NetworkModule、AppModule |
+| 主题系统 | ✅ | Material 3 橙绿色系（主色 #A14000、辅色 #006E1C） |
+| 导航框架 | ✅ | Compose Navigation，完整路由定义 |
+
+### 2. 数据层 ✅
+
+| 组件 | 文件 | 说明 |
+|------|------|------|
+| 用户档案实体 | `data/local/db/entity/UserProfileEntity.kt` | Room 实体，存储用户身体数据 |
+| 菜谱实体 | `data/local/db/entity/RecipeEntity.kt` | Room 实体，存储菜谱信息 |
+| 餐次记录实体 | `data/local/db/entity/MealRecordEntity.kt` | Room 实体，存储每日三餐记录 |
+| UserDao | `data/local/db/UserDao.kt` | 用户档案 CRUD |
+| RecipeDao | `data/local/db/RecipeDao.kt` | 菜谱 CRUD |
+| MealDao | `data/local/db/MealDao.kt` | 餐次记录 CRUD + 日期查询 |
+| AppDatabase | `data/local/db/AppDatabase.kt` | Room 数据库定义 |
+| UserPreferences | `data/local/datastore/DataStore 偏好存储` | API 配置、暗黑模式、引导完成状态 |
+
+### 3. 领域层 ✅
+
+| 组件 | 文件 | 说明 |
+|------|------|------|
+| 枚举定义 | `domain/model/Enums.kt` | Gender、ActivityLevel、HealthGoal、MealType、RecipeDifficulty |
+| UserProfile | `domain/model/UserProfile.kt` | 用户档案数据类（含 BMI 计算） |
+| Recipe | `domain/model/Recipe.kt` | 菜谱数据类 |
+| MealRecord | `domain/model/MealRecord.kt` | 餐次记录数据类 |
+| MealPlan | `domain/model/MealPlan.kt` | 每日三餐计划 |
+| Ingredient | `domain/model/Ingredient.kt` | 食材数据类 |
+| UserRepository | `domain/repository/UserRepository.kt` | 用户数据仓库（含 JSON 序列化） |
+| RecipeRepository | `domain/repository/RecipeRepository.kt` | 菜谱数据仓库 |
+| MealRepository | `domain/repository/MealRepository.kt` | 餐次记录仓库 |
+| CalorieEstimator | `domain/usecase/CalorieEstimator.kt` | 每日热量需求计算（Harris-Benedict 公式） |
+| NutritionTracker | `domain/usecase/NutritionTracker.kt` | 营养素追踪 |
+
+### 4. AI 服务层 ✅
+
+| 组件 | 文件 | 说明 |
+|------|------|------|
+| AiModels | `data/remote/ai/AiModels.kt` | OpenAI 兼容 API 请求/响应模型 |
+| AiService | `data/remote/ai/AiService.kt` | AI API 客户端（支持文本和图片） |
+| PromptBuilder | `data/remote/ai/PromptBuilder.kt` | Prompt 构建器（食材识别 + 菜谱推荐） |
+
+### 5. 引导页（Onboarding）✅
+
+5 步分步填写用户档案，与 UI 设计稿对齐：
+
+| 步骤 | 页面 | 内容 |
+|------|------|------|
+| Step 1/5 | BasicInfoScreen | 性别（图标卡片）、年龄（滑块+药丸徽章）、身高体重（带图标卡片） |
+| Step 2/5 | ActivityLevelScreen | 活动量选择（圆形图标卡片：久坐/轻度/中度/高强度） |
+| Step 3/5 | HealthGoalScreen | 健康目标（2x2 网格+图标：减脂/增肌/维持/吃得更健康） |
+| Step 4/5 | HealthConditionsScreen | 健康状况+忌口（带图标标签：糖尿病、高血压、素食等） |
+| Step 5/5 | TastePreferencesScreen | 口味偏好（图标卡片）+ 喜欢的菜系（带图标标签） |
+
+共用组件：
+- `OnboardingScaffold.kt` — 共用脚手架（进度条、标题、返回、跳过）
+- `OnboardingViewModel.kt` — 共用 ViewModel（管理所有引导页状态）
+
+### 6. 首页（Home）✅
+
+与 UI 设计稿对齐：
+
+| 组件 | 文件 | 说明 |
+|------|------|------|
+| HomeViewModel | `ui/home/HomeViewModel.kt` | 加载今日数据、计算热量 |
+| HomeScreen | `ui/home/HomeScreen.kt` | 完整首页（glass-card 热量卡、三餐、Bento 推广区、浮动 FAB） |
+| CalorieProgressRing | `ui/home/components/CalorieProgressRing.kt` | 热量进度环形图（96dp, 8dp strokeWidth） |
+| MealCard | `ui/home/components/MealCard.kt` | 三餐卡片：已完成（绿色勾+食物缩略图）、待推荐（虚线边框+推荐按钮）、待开放（半透明+时间提示） |
+
+首页功能：
+- 顶部栏：用户头像 + App 名称 + 日历按钮
+- 问候区：左侧日期+问候语+副标题，右侧 glass-card 热量卡片（进度环 + 今日摄入 + 目标 + 剩余）
+- 今日三餐：三张卡片（早餐/午餐/晚餐），区分完成状态
+- Bento 推广区：「解锁更多 Pro 功能」+「时令食材推荐」双卡片
+- 浮动按钮：拍照识食材 + 智能推荐（药丸形 FAB）
+- 底部导航：首页 / 历史 / 设置
+
+### 7. 占位页面 ✅
+
+以下页面已有路由占位，待后续实现：
+- 拍照识食材（Camera）
+- 智能推荐（Recommendation）
+- 菜谱详情（Recipe Detail）
+- 历史记录（History）
+
+### 8. 设置页 ✅
+
+完整的设置页面，与 UI 设计稿对齐：
+
+| 组件 | 文件 | 说明 |
+|------|------|------|
+| SettingsViewModel | `ui/settings/SettingsViewModel.kt` | 加载/保存设置、用户档案、API 配置 |
+| SettingsScreen | `ui/settings/SettingsScreen.kt` | Profile 展示 + AI 配置 + 应用设置 + 关于 |
+| SingleSelectBottomSheet | `ui/settings/components/SingleSelectBottomSheet.kt` | 单选底部弹窗（性别/活动量/健康目标） |
+| MultiSelectBottomSheet | `ui/settings/components/MultiSelectBottomSheet.kt` | 多选底部弹窗（忌口/口味/菜系） |
+| NumberEditDialog | `ui/settings/components/NumberEditDialog.kt` | 数字编辑对话框（年龄/身高/体重） |
+
+设置页功能：
+- Profile 区域：展示用户档案（基本信息、健康目标、忌口、口味偏好、菜系偏好）
+- 9 个字段均支持独立编辑，点击编辑图标弹出对应编辑器，即时保存
+- AI 配置区域：API Base URL、API Key（密码遮罩）、模型名称（下拉选择）
+- 应用设置：深色模式、通知开关
+- 关于：版本号、服务条款、隐私政策
+- 保存成功/失败 Snackbar 反馈
+
+## 文件结构
+
+```
+app/src/main/java/com/recipe/ai/
+├── AiRecipeApp.kt                    # Application 类
+├── MainActivity.kt                   # 主 Activity
+├── di/
+│   ├── AppModule.kt                  # DataStore 注入
+│   ├── DatabaseModule.kt             # Room 注入
+│   └── NetworkModule.kt              # OkHttp + Gson 注入
+├── data/
+│   ├── local/
+│   │   ├── db/
+│   │   │   ├── AppDatabase.kt
+│   │   │   ├── UserDao.kt
+│   │   │   ├── RecipeDao.kt
+│   │   │   ├── MealDao.kt
+│   │   │   └── entity/
+│   │   │       ├── UserProfileEntity.kt
+│   │   │       ├── RecipeEntity.kt
+│   │   │       └── MealRecordEntity.kt
+│   │   └── datastore/
+│   │       └── UserPreferences.kt
+│   └── remote/
+│       └── ai/
+│           ├── AiModels.kt
+│           ├── AiService.kt
+│           └── PromptBuilder.kt
+├── domain/
+│   ├── model/
+│   │   ├── Enums.kt
+│   │   ├── UserProfile.kt
+│   │   ├── Recipe.kt
+│   │   ├── MealRecord.kt
+│   │   ├── MealPlan.kt
+│   │   └── Ingredient.kt
+│   ├── repository/
+│   │   ├── UserRepository.kt
+│   │   ├── RecipeRepository.kt
+│   │   └── MealRepository.kt
+│   └── usecase/
+│       ├── CalorieEstimator.kt
+│       └── NutritionTracker.kt
+└── ui/
+    ├── theme/
+    │   ├── Color.kt
+    │   ├── Type.kt
+    │   └── Theme.kt
+    ├── navigation/
+    │   └── AppNavigation.kt
+    ├── onboarding/
+    │   ├── OnboardingViewModel.kt
+    │   ├── OnboardingScaffold.kt
+    │   ├── BasicInfoScreen.kt
+    │   ├── ActivityLevelScreen.kt
+    │   ├── HealthGoalScreen.kt
+    │   ├── HealthConditionsScreen.kt
+    │   └── TastePreferencesScreen.kt
+    ├── home/
+    │   ├── HomeViewModel.kt
+    │   ├── HomeScreen.kt
+    │   └── components/
+    │       ├── CalorieProgressRing.kt
+    │       └── MealCard.kt
+    ├── recommendation/
+    │   ├── RecommendationViewModel.kt
+    │   ├── RecommendationScreen.kt
+    │   └── components/
+    │       └── RecipeCard.kt
+    └── settings/
+        ├── SettingsViewModel.kt
+        ├── SettingsScreen.kt
+        └── components/
+            ├── SingleSelectBottomSheet.kt
+            ├── MultiSelectBottomSheet.kt
+            └── NumberEditDialog.kt
+```
+
+## 待实现功能
+
+| 优先级 | 功能 | 说明 |
+|--------|------|------|
+| P0 | 拍照识食材 | CameraX 拍照 + ML Kit 识别 + AI 确认 |
+| P0 | 智能推荐 | 无拍照时根据档案推荐菜谱 |
+| P0 | 菜谱详情 | 营养环形图、食材清单、烹饪步骤、标记完成 |
+| P1 | 历史记录 | 周热量趋势图、每日三餐展开 |
+| P1 | 设置页 | 档案编辑 ✅、API 配置 ✅、主题切换 ✅、通知开关 ✅ |
+| P2 | 三餐动态调整 | 标记已完成后续餐次自动重新推荐 |
+| P2 | 周报统计 | 热量趋势、营养素分布 |
+
+## 最近更新
+
+### 2026-05-28 设置页编辑功能实现
+
+设置页 Profile 区域编辑按钮现已可用：
+
+| 文件 | 改动 |
+|------|------|
+| `SingleSelectBottomSheet.kt` | 新建 — 单选底部弹窗（绿色选中标记、无障碍描述） |
+| `MultiSelectBottomSheet.kt` | 新建 — 多选底部弹窗（Checkbox + 确认按钮） |
+| `NumberEditDialog.kt` | 新建 — 数字编辑对话框（正则输入验证、空值保护） |
+| `SettingsScreen.kt` | 修改 — 集成 3 种编辑器、EditTarget 枚举、Snackbar 反馈、清理死代码、移除 onEditProfile 参数 |
+| `SettingsViewModel.kt` | 无需改动（已有 updateUserProfile） |
+
+9 个可编辑字段：性别/年龄/身高/体重/活动量/健康目标/忌口/口味偏好/菜系偏好
+
+### 2026-05-27 UI 设计稿对齐
+
+已实现页面全部与 `UI设计.md` 对齐：
+
+| 文件 | 改动 |
+|------|------|
+| `CalorieProgressRing.kt` | 尺寸 100dp→96dp，strokeWidth 10dp→8dp |
+| `ActivityLevelScreen.kt` | 图标背景方形→圆形 |
+| `HomeScreen.kt` | 问候区改为 glass-card 热量卡布局，新增 Bento 推广区 |
+| `MealCard.kt` | 三种状态重写：已完成（绿色勾+缩略图）、待推荐（边框+推荐按钮）、待开放（半透明+时间） |
+
+## 设计参考
+
+- **设计文档**：`docs/superpowers/specs/2026-05-27-ai-meal-planner-design.md`
+- **设置页编辑设计**：`docs/superpowers/specs/2026-05-28-settings-edit-profile-design.md`
+- **UI 设计稿**：`UI设计.md`（HTML + Tailwind CSS，可浏览器预览）
+- **实现计划**：`docs/superpowers/plans/2026-05-27-ai-meal-planner.md`
+- **设置页编辑计划**：`docs/superpowers/plans/2026-05-28-settings-edit-profile.md`

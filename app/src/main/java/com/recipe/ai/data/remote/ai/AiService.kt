@@ -1,0 +1,41 @@
+package com.recipe.ai.data.remote.ai
+
+import com.google.gson.Gson
+import com.recipe.ai.data.local.datastore.UserPreferences
+import kotlinx.coroutines.flow.first
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class AiService @Inject constructor(
+    private val client: OkHttpClient,
+    private val gson: Gson,
+    private val userPreferences: UserPreferences
+) {
+    suspend fun chat(messages: List<ChatMessage>): String {
+        val baseUrl = userPreferences.apiBaseUrl.first()
+        val apiKey = userPreferences.apiKey.first()
+        val model = userPreferences.modelName.first()
+
+        val request = ChatRequest(model = model, messages = messages)
+        val json = gson.toJson(request)
+
+        val httpRequest = Request.Builder()
+            .url("$baseUrl/chat/completions")
+            .addHeader("Authorization", "Bearer $apiKey")
+            .addHeader("Content-Type", "application/json")
+            .post(json.toRequestBody("application/json".toMediaType()))
+            .build()
+
+        val response = client.newCall(httpRequest).execute()
+        val body = response.body?.string() ?: throw Exception("Empty response")
+        if (!response.isSuccessful) throw Exception("API error ${response.code}: $body")
+
+        return gson.fromJson(body, ChatResponse::class.java)
+            .choices.firstOrNull()?.message?.content ?: throw Exception("No content")
+    }
+}

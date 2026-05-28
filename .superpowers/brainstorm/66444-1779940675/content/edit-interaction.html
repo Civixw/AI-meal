@@ -1,0 +1,26 @@
+<h2>编辑交互方式对比</h2>
+<p class="subtitle">点击设置页的编辑按钮后，应该用什么方式编辑？</p>
+
+<div class="options">
+  <div class="option" data-choice="bottomsheet" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>底部弹窗（Bottom Sheet）</h3>
+      <p>从底部滑出，适合选项选择和标签多选，不打断浏览上下文</p>
+    </div>
+  </div>
+  <div class="option" data-choice="dialog" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>对话框（Dialog）</h3>
+      <p>居中弹出，适合数字输入和确认操作，焦点更集中</p>
+    </div>
+  </div>
+  <div class="option" data-choice="mixed" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>混合使用（推荐）</h3>
+      <p>数字类（年龄/身高/体重）用对话框，选择类（性别/目标/偏好）用底部弹窗，符合各自场景</p>
+    </div>
+  </div>
+</div>

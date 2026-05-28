@@ -1,0 +1,106 @@
+<h2>AI 配置区域 — 设置页重新设计</h2>
+<p class="subtitle">当前是只读硬编码下拉框，改为可编辑 + 厂商预设 + 模型动态获取</p>
+
+<div class="split">
+
+<div class="mockup">
+<div class="mockup-header">当前（占位状态）</div>
+<div class="mockup-body" style="padding:16px;font-family:sans-serif;">
+<div style="margin-bottom:12px;">
+<div style="font-size:11px;color:#888;margin-bottom:4px;">API 基础 URL</div>
+<div style="border:1px solid #ddd;border-radius:8px;padding:10px;background:#f5f5f5;font-size:13px;color:#999;">https://api.openai.com/v1</div>
+</div>
+<div style="margin-bottom:12px;">
+<div style="font-size:11px;color:#888;margin-bottom:4px;">API 密钥</div>
+<div style="border:1px solid #ddd;border-radius:8px;padding:10px;background:#f5f5f5;font-size:13px;color:#999;">••••••••</div>
+</div>
+<div style="margin-bottom:12px;">
+<div style="font-size:11px;color:#888;margin-bottom:4px;">模型名称</div>
+<div style="border:1px solid #ddd;border-radius:8px;padding:10px;background:#f5f5f5;font-size:13px;display:flex;justify-content:space-between;">
+<span style="color:#999;">gpt-4o-mini</span><span style="color:#ccc;">▼</span>
+</div>
+</div>
+<button class="mock-button" style="opacity:0.5;width:100%;">保存配置</button>
+<div style="font-size:10px;color:#f26d21;margin-top:8px;">模型列表硬编码，不可编辑</div>
+</div>
+</div>
+
+<div class="mockup">
+<div class="mockup-header">新设计</div>
+<div class="mockup-body" style="padding:16px;font-family:sans-serif;">
+<div style="margin-bottom:10px;">
+<div style="font-size:11px;color:#888;margin-bottom:4px;">AI 厂商</div>
+<div style="border:1px solid #f26d21;border-radius:8px;padding:10px;background:#fff;font-size:13px;display:flex;justify-content:space-between;align-items:center;">
+<span>DeepSeek</span><span style="color:#f26d21;">▼</span>
+</div>
+</div>
+<div style="margin-bottom:10px;">
+<div style="font-size:11px;color:#888;margin-bottom:4px;">API 基础 URL</div>
+<input class="mock-input" value="https://api.deepseek.com/v1" style="width:100%;box-sizing:border-box;font-size:13px;"/>
+</div>
+<div style="margin-bottom:10px;">
+<div style="font-size:11px;color:#888;margin-bottom:4px;">API 密钥</div>
+<div style="position:relative;">
+<input class="mock-input" type="password" value="sk-xxxxxxxxxxxx" style="width:100%;box-sizing:border-box;font-size:13px;padding-right:36px;"/>
+<span style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#999;font-size:13px;">👁</span>
+</div>
+</div>
+<div style="margin-bottom:10px;">
+<div style="font-size:11px;color:#888;margin-bottom:4px;">模型名称</div>
+<div style="display:flex;align-items:center;gap:8px;">
+<div style="position:relative;flex:1;">
+<div style="border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;font-size:13px;display:flex;justify-content:space-between;">
+<span style="color:#333;">deepseek-chat</span><span style="color:#999;">▼</span>
+</div>
+<div style="border:1px solid #eee;border-radius:6px;background:#fff;margin-top:4px;box-shadow:0 2px 8px rgba(0,0,0,0.1);">
+<div style="padding:8px 12px;font-size:12px;background:#fff5f0;color:#f26d21;">deepseek-chat</div>
+<div style="padding:8px 12px;font-size:12px;">deepseek-reasoner</div>
+</div>
+</div>
+<div style="width:32px;height:32px;border-radius:50%;background:#e8f5e9;display:flex;align-items:center;justify-content:center;font-size:14px;">🔄</div>
+</div>
+</div>
+<div style="display:flex;gap:8px;">
+<button style="flex:1;padding:10px;border:1px solid #006e1c;border-radius:8px;background:#fff;color:#006e1c;font-size:13px;text-align:center;">测试连接</button>
+<button style="flex:1;padding:10px;border:none;border-radius:8px;background:#f26d21;color:#fff;font-size:13px;text-align:center;">保存配置</button>
+</div>
+<div style="font-size:10px;color:#006e1c;margin-top:6px;">模型列表从 API 自动获取</div>
+</div>
+</div>
+
+</div>
+
+<div class="section">
+<h3>交互说明</h3>
+<div class="cards">
+
+<div class="card">
+<div class="card-body">
+<h3>厂商选择</h3>
+<p>下拉选择厂商后自动填入 Base URL；选择"自定义"则手动输入。</p>
+</div>
+</div>
+
+<div class="card">
+<div class="card-body">
+<h3>模型获取</h3>
+<p>Base URL 或 API Key 变更后，<strong>防抖 500ms</strong> 自动调用 /v1/models 获取模型列表。</p>
+</div>
+</div>
+
+<div class="card">
+<div class="card-body">
+<h3>错误回退</h3>
+<p>获取失败时 Snackbar 提示错误，模型下拉框变为可编辑文本框，支持手动输入。</p>
+</div>
+</div>
+
+<div class="card">
+<div class="card-body">
+<h3>连接测试</h3>
+<p>点击"测试连接"调 /v1/models，成功显示绿色勾，失败显示红色错误信息。</p>
+</div>
+</div>
+
+</div>
+</div>

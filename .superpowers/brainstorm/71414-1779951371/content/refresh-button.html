@@ -1,0 +1,61 @@
+<h2>刷新按钮 — 位置选项</h2>
+<p class="subtitle">模型名称区域的刷新按钮，3 个备选位置</p>
+
+<div class="options">
+
+<div class="option" data-choice="a" onclick="toggleSelect(this)">
+<div class="letter">A</div>
+<div class="content">
+<h3>标签右侧（推荐）</h3>
+<p>与"模型名称"标签同行，右侧放一个小巧的刷新图标按钮，说明文字为"重新获取"。不占用输入框空间。</p>
+<div style="border:1px solid #ddd;border-radius:12px;padding:14px;margin-top:8px;background:#fafaf9;">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+<span style="font-size:11px;color:#888;">模型名称</span>
+<div style="display:flex;align-items:center;gap:4px;color:#f26d21;font-size:11px;">
+<span style="font-size:13px;">🔄</span><span>刷新列表</span>
+</div>
+</div>
+<div style="border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;font-size:13px;display:flex;justify-content:space-between;">
+<span>deepseek-chat</span><span style="color:#999;">▼</span>
+</div>
+</div>
+</div>
+</div>
+
+<div class="option" data-choice="b" onclick="toggleSelect(this)">
+<div class="letter">B</div>
+<div class="content">
+<h3>下拉菜单底部</h3>
+<p>刷新作为下拉菜单的最后一项，带分隔线。用户展开模型列表时可以看到。</p>
+<div style="border:1px solid #ddd;border-radius:12px;padding:14px;margin-top:8px;background:#fafaf9;">
+<div style="font-size:11px;color:#888;margin-bottom:8px;">模型名称</div>
+<div style="border:1px solid #ddd;border-radius:8px;background:#fff;font-size:13px;">
+<div style="padding:8px 12px;display:flex;justify-content:space-between;"><span>deepseek-chat</span><span style="color:#f26d21;">✓</span></div>
+<div style="padding:8px 12px;">deepseek-reasoner</div>
+<div style="border-top:1px solid #eee;"></div>
+<div style="padding:8px 12px;color:#f26d21;display:flex;align-items:center;gap:6px;"><span>🔄</span> 刷新模型列表</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="option" data-choice="c" onclick="toggleSelect(this)">
+<div class="letter">C</div>
+<div class="content">
+<h3>测试连接右侧</h3>
+<p>刷新和测试连接并排放置，都是操作按钮，逻辑上相关。下方单独一行保存。</p>
+<div style="border:1px solid #ddd;border-radius:12px;padding:14px;margin-top:8px;background:#fafaf9;">
+<div style="font-size:11px;color:#888;margin-bottom:8px;">模型名称</div>
+<div style="border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;">
+<span>deepseek-chat</span><span style="color:#999;">▼</span>
+</div>
+<div style="display:flex;gap:8px;">
+<button style="flex:1;padding:8px;border:1px solid #ddd;border-radius:8px;background:#fff;font-size:12px;">🔄 刷新模型</button>
+<button style="flex:1;padding:8px;border:1px solid #006e1c;border-radius:8px;background:#fff;color:#006e1c;font-size:12px;">测试连接</button>
+</div>
+<div style="margin-top:6px;"><button style="width:100%;padding:10px;border:none;border-radius:8px;background:#f26d21;color:#fff;font-size:13px;">保存配置</button></div>
+</div>
+</div>
+</div>
+
+</div>
