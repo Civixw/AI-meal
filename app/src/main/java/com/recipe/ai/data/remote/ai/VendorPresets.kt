@@ -3,20 +3,31 @@ package com.recipe.ai.data.remote.ai
 data class VendorPreset(
     val name: String,
     val baseUrl: String,
-    val isCustom: Boolean = false
+    val visionModel: String,
+    val textModel: String
 ) {
     companion object {
         fun all(): List<VendorPreset> = listOf(
-            VendorPreset("OpenAI", "https://api.openai.com/v1"),
-            VendorPreset("阿里云 (DashScope)", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
-            VendorPreset("DeepSeek", "https://api.deepseek.com/v1"),
-            VendorPreset("智谱 GLM", "https://open.bigmodel.cn/api/paas/v4"),
-            VendorPreset("OpenRouter", "https://openrouter.ai/api/v1"),
-            VendorPreset("自定义", "", isCustom = true)
+            VendorPreset(
+                name = "OpenAI",
+                baseUrl = "https://api.openai.com/v1",
+                visionModel = "gpt-4o-mini",
+                textModel = "gpt-4.1-mini"
+            ),
+            VendorPreset(
+                name = "阿里云 (DashScope)",
+                baseUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1",
+                visionModel = "qwen-vl-max",
+                textModel = "qwen-max"
+            ),
+            VendorPreset(
+                name = "智谱 GLM",
+                baseUrl = "https://open.bigmodel.cn/api/paas/v4",
+                visionModel = "GLM-4V-Flash",
+                textModel = "GLM-4-Plus"
+            )
         )
-
-        fun custom(): VendorPreset = all().last()
     }
 
-    val displayName: String get() = if (isCustom) name else "$name ($baseUrl)"
+    val displayName: String get() = "$name (支持识图 + 智能推荐)"
 }

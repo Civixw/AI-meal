@@ -81,9 +81,8 @@ class AiConfigManagerTest {
     }
 
     @Test
-    fun `getVendors returns 6 items including custom`() {
+    fun `getVendors returns 3 items`() {
         val vendors = manager.getVendors()
-        assertEquals(6, vendors.size)
-        assertTrue(vendors.last().isCustom)
+        assertEquals(3, vendors.size)
     }
 }

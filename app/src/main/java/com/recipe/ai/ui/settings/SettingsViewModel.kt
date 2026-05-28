@@ -154,11 +154,7 @@ class SettingsViewModel @Inject constructor(
 
     fun onVendorSelected(vendor: VendorPreset) {
         _state.update { it.copy(selectedVendor = vendor) }
-        if (vendor.isCustom) {
-            onBaseUrlChanged("")
-        } else {
-            onBaseUrlChanged(vendor.baseUrl)
-        }
+        onBaseUrlChanged(vendor.baseUrl)
     }
 
     fun onModelSelected(model: String) {

@@ -13,8 +13,8 @@ class VendorPresetsTest {
     }
 
     @Test
-    fun `non-custom vendors have URL starting with https`() {
-        VendorPreset.all().filter { !it.isCustom }.forEach { vendor ->
+    fun `all vendors have URL starting with https`() {
+        VendorPreset.all().forEach { vendor ->
             assertTrue(
                 "${vendor.name} URL not https: ${vendor.baseUrl}",
                 vendor.baseUrl.startsWith("https://")
@@ -23,17 +23,21 @@ class VendorPresetsTest {
     }
 
     @Test
-    fun `custom vendor has empty URL`() {
-        val custom = VendorPreset.custom()
-        assertTrue(custom.isCustom)
-        assertEquals("", custom.baseUrl)
+    fun `all vendors have non-empty vision model`() {
+        VendorPreset.all().forEach { vendor ->
+            assertTrue("${vendor.name} has empty visionModel", vendor.visionModel.isNotEmpty())
+        }
     }
 
     @Test
-    fun `exactly 5 vendors plus 1 custom`() {
-        val all = VendorPreset.all()
-        assertEquals(6, all.size)
-        assertEquals(5, all.count { !it.isCustom })
-        assertEquals(1, all.count { it.isCustom })
+    fun `all vendors have non-empty text model`() {
+        VendorPreset.all().forEach { vendor ->
+            assertTrue("${vendor.name} has empty textModel", vendor.textModel.isNotEmpty())
+        }
+    }
+
+    @Test
+    fun `exactly 3 vendors`() {
+        assertEquals(3, VendorPreset.all().size)
     }
 }

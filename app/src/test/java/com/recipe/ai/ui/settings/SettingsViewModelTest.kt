@@ -57,25 +57,15 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `onVendorSelected auto-fills base URL for preset vendor`() =
+    fun `onVendorSelected auto-fills base URL for vendor`() =
         runTest {
-            val vendor = VendorPreset.all().first { !it.isCustom }
+            val vendor = VendorPreset.all().first()
             viewModel.onVendorSelected(vendor)
             testDispatcher.scheduler.advanceUntilIdle()
 
             val state = viewModel.state.first()
             assertEquals(vendor.baseUrl, state.apiBaseUrl)
             assertEquals(vendor, state.selectedVendor)
-        }
-
-    @Test
-    fun `onVendorSelected clears base URL for custom vendor`() =
-        runTest {
-            viewModel.onVendorSelected(VendorPreset.custom())
-            testDispatcher.scheduler.advanceUntilIdle()
-
-            val state = viewModel.state.first()
-            assertEquals("", state.apiBaseUrl)
         }
 
     @Test
