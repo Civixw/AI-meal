@@ -1,6 +1,7 @@
 package com.recipe.ai.data.remote.ai
 
 import com.google.gson.Gson
+import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -27,7 +28,7 @@ class AiConfigManagerTest {
     }
 
     @Test
-    fun `fetchModels returns model list on successful response`() {
+    fun `fetchModels returns model list on successful response`() = runBlocking {
         server.enqueue(
             MockResponse()
                 .setResponseCode(200)
@@ -41,7 +42,7 @@ class AiConfigManagerTest {
     }
 
     @Test
-    fun `fetchModels returns failure on 401`() {
+    fun `fetchModels returns failure on 401`() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(401))
         server.start()
 
@@ -51,7 +52,7 @@ class AiConfigManagerTest {
     }
 
     @Test
-    fun `fetchModels returns failure on 404`() {
+    fun `fetchModels returns failure on 404`() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(404))
         server.start()
 
@@ -61,7 +62,7 @@ class AiConfigManagerTest {
     }
 
     @Test
-    fun `testConnection returns success on 200`() {
+    fun `testConnection returns success on 200`() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(200).setBody("""{}"""))
         server.start()
 
@@ -71,7 +72,7 @@ class AiConfigManagerTest {
     }
 
     @Test
-    fun `testConnection returns failure on non-200`() {
+    fun `testConnection returns failure on non-200`() = runBlocking {
         server.enqueue(MockResponse().setResponseCode(500))
         server.start()
 
