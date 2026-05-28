@@ -3,9 +3,13 @@ package com.recipe.ai.ui.recommendation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.recipe.ai.data.local.datastore.UserPreferences
+import com.recipe.ai.data.local.image.ImageCacheManager
 import com.recipe.ai.data.remote.ai.AiRecipeResponse
 import com.recipe.ai.data.remote.ai.AiService
 import com.recipe.ai.data.remote.ai.ChatMessage
+import com.recipe.ai.data.remote.ai.PromptBuilder
+import com.recipe.ai.data.remote.ai.toDomain
+import com.recipe.ai.data.remote.image.UnsplashApi
 import com.recipe.ai.domain.model.MealType
 import com.recipe.ai.domain.model.Recipe
 import com.recipe.ai.domain.repository.MealRepository
@@ -13,7 +17,6 @@ import com.recipe.ai.domain.repository.RecipeRepository
 import com.recipe.ai.domain.repository.UserRepository
 import com.recipe.ai.domain.usecase.NutritionTracker
 import com.google.gson.Gson
-import com.recipe.ai.data.remote.ai.toDomain
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -36,17 +39,14 @@ class RecommendationViewModel @Inject constructor(
     private val aiService: AiService,
     private val userPreferences: UserPreferences,
     private val nutritionTracker: NutritionTracker,
+    private val unsplashApi: UnsplashApi,
+    private val imageCacheManager: ImageCacheManager,
     private val gson: Gson
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(RecommendationState())
     val state: StateFlow<RecommendationState> = _state
 
-    /**
-     * 加载推荐菜谱
-     * @param mealType 餐次类型
-     * @param ingredients 可选食材列表（拍照模式）
-     */
     fun loadRecommendations(mealType: MealType, ingredients: List<String>? = null) {
         viewModelScope.launch {
             _state.value = _state.value.copy(
@@ -56,11 +56,9 @@ class RecommendationViewModel @Inject constructor(
             )
 
             try {
-                // 1. 获取用户档案
                 val profile = userRepository.userProfile.first()
                     ?: throw Exception("请先完成用户设置")
 
-                // 2. 获取今日已吃的餐食
                 val today = LocalDate.now().toString()
                 val records = mealRepository.getMealsByDate(today).first()
                 val completedRecipes = mutableListOf<Recipe>()
@@ -73,7 +71,6 @@ class RecommendationViewModel @Inject constructor(
                     }
                 }
 
-                // 3. 格式化已吃餐食信息
                 val eatenMealsText = nutritionTracker.formatEatenMeals(
                     completedRecipes.mapNotNull { recipe ->
                         val record = records.find { it.recipeId == recipe.id }
@@ -88,24 +85,20 @@ class RecommendationViewModel @Inject constructor(
                     }
                 )
 
-                // 4. 构建 AI 请求
                 val ingredientsText = ingredients?.joinToString(", ") ?: null
-                val prompt = com.recipe.ai.data.remote.ai.PromptBuilder().buildRecipeRecommendationPrompt(
+                val prompt = PromptBuilder().buildRecipeRecommendationPrompt(
                     userProfile = profile,
                     mealType = mealType,
                     eatenMeals = eatenMealsText,
                     ingredients = ingredientsText
                 )
 
-                // 5. 调用 AI
                 val response = aiService.chat(listOf(
                     ChatMessage(role = "user", content = prompt)
                 ))
 
-                // 6. 解析响应
                 val aiResponse = gson.fromJson(response, AiRecipeResponse::class.java)
 
-                // 7. 转换并保存菜谱
                 val recipes = aiResponse.recipes.map { suggestion ->
                     val recipe = suggestion.toDomain(source = if (ingredients != null) "ai_photo" else "ai_smart")
                     val id = recipeRepository.saveRecipe(recipe)
@@ -120,6 +113,9 @@ class RecommendationViewModel @Inject constructor(
                     mealType = mealType
                 )
 
+                // 同步获取图片
+                fetchImages(recipes)
+
             } catch (e: Exception) {
                 _state.value = _state.value.copy(
                     isLoading = false,
@@ -129,16 +125,26 @@ class RecommendationViewModel @Inject constructor(
         }
     }
 
-    /**
-     * 刷新推荐（重新加载）
-     */
+    private suspend fun fetchImages(recipes: List<Recipe>) {
+        for (recipe in recipes) {
+            val imageUrl = unsplashApi.searchFoodPhoto(recipe.name)
+            if (imageUrl != null) {
+                val localPath = imageCacheManager.downloadAndCache(imageUrl, recipe.id)
+                recipeRepository.updateRecipeImage(recipe.id, imageUrl, localPath)
+            }
+        }
+        // 更新 state，UI 自动刷新
+        _state.value = _state.value.copy(
+            recipes = _state.value.recipes.map { recipe ->
+                recipeRepository.getRecipeById(recipe.id) ?: recipe
+            }
+        )
+    }
+
     fun refresh() {
         loadRecommendations(_state.value.mealType)
     }
 
-    /**
-     * 清除错误状态
-     */
     fun clearError() {
         _state.value = _state.value.copy(error = null)
     }
