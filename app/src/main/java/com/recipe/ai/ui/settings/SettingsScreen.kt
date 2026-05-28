@@ -25,6 +25,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.recipe.ai.data.remote.ai.VendorPreset
 import com.recipe.ai.ui.settings.components.SingleSelectBottomSheet
 import com.recipe.ai.ui.settings.components.MultiSelectBottomSheet
 import com.recipe.ai.ui.settings.components.NumberEditDialog
@@ -41,24 +42,31 @@ fun SettingsScreen(
     val state by viewModel.state.collectAsState()
     var currentEdit by remember { mutableStateOf<EditTarget?>(null) }
 
-    // AI 配置的本地状态
+    // AI 配置本地状态
     var baseUrl by remember { mutableStateOf(state.apiBaseUrl) }
     var apiKey by remember { mutableStateOf(state.apiKey) }
     var selectedModel by remember { mutableStateOf(state.modelName) }
     var apiKeyVisible by remember { mutableStateOf(false) }
-
-    // 可选的模型列表
-    val modelOptions = listOf(
-        "gpt-4o-mini",
-        "gpt-4-turbo-preview",
-        "gpt-3.5-turbo",
-        "claude-3-opus"
-    )
+    var vendorDropdownExpanded by remember { mutableStateOf(false) }
+    var modelDropdownExpanded by remember { mutableStateOf(false) }
+    var isModelManualInput by remember { mutableStateOf(false) }
 
     LaunchedEffect(state.apiBaseUrl, state.apiKey, state.modelName) {
         baseUrl = state.apiBaseUrl
         apiKey = state.apiKey
         selectedModel = state.modelName
+    }
+
+    LaunchedEffect(state.modelFetchError) {
+        if (state.modelFetchError != null) {
+            isModelManualInput = true
+        }
+    }
+
+    LaunchedEffect(state.availableModels) {
+        if (state.availableModels.isNotEmpty()) {
+            isModelManualInput = false
+        }
     }
 
     val snackbarHostState = remember { SnackbarHostState() }
@@ -233,8 +241,69 @@ fun SettingsScreen(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow
                 )
             ) {
-                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    // API Base URL
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    // 1. AI 厂商选择
+                    Column {
+                        Text(
+                            "AI 厂商",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Box {
+                            OutlinedTextField(
+                                value = state.selectedVendor?.name ?: "请选择厂商",
+                                onValueChange = { },
+                                readOnly = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { vendorDropdownExpanded = true },
+                                shape = RoundedCornerShape(8.dp),
+                                trailingIcon = {
+                                    Icon(Icons.Filled.KeyboardArrowDown, "展开")
+                                },
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                                )
+                            )
+                            DropdownMenu(
+                                expanded = vendorDropdownExpanded,
+                                onDismissRequest = { vendorDropdownExpanded = false },
+                                modifier = Modifier.fillMaxWidth(0.9f)
+                            ) {
+                                state.vendorList.forEach { vendor ->
+                                    DropdownMenuItem(
+                                        text = {
+                                            Column {
+                                                Text(vendor.name, style = MaterialTheme.typography.bodyMedium)
+                                                if (vendor.baseUrl.isNotEmpty()) {
+                                                    Text(
+                                                        vendor.baseUrl,
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        color = MaterialTheme.colorScheme.outline
+                                                    )
+                                                }
+                                            }
+                                        },
+                                        onClick = {
+                                            viewModel.onVendorSelected(vendor)
+                                            baseUrl = vendor.baseUrl
+                                            vendorDropdownExpanded = false
+                                        },
+                                        leadingIcon = if (vendor == state.selectedVendor) {
+                                            { Icon(Icons.Filled.CheckCircle, "已选", tint = MaterialTheme.colorScheme.primary) }
+                                        } else null
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    // 2. API Base URL
                     Column {
                         Text(
                             "API 基础 URL",
@@ -244,7 +313,10 @@ fun SettingsScreen(
                         Spacer(Modifier.height(4.dp))
                         OutlinedTextField(
                             value = baseUrl,
-                            onValueChange = { baseUrl = it },
+                            onValueChange = {
+                                baseUrl = it
+                                viewModel.onBaseUrlChanged(it)
+                            },
                             placeholder = { Text("https://api.openai.com/v1") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
@@ -257,7 +329,7 @@ fun SettingsScreen(
                         )
                     }
 
-                    // API Key
+                    // 3. API Key
                     Column {
                         Text(
                             "API 密钥",
@@ -267,7 +339,10 @@ fun SettingsScreen(
                         Spacer(Modifier.height(4.dp))
                         OutlinedTextField(
                             value = apiKey,
-                            onValueChange = { apiKey = it },
+                            onValueChange = {
+                                apiKey = it
+                                viewModel.onApiKeyChanged(it)
+                            },
                             placeholder = { Text("sk-...") },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
@@ -288,59 +363,184 @@ fun SettingsScreen(
                         )
                     }
 
-                    // Model Name (下拉选择)
+                    // 4. 模型名称
                     Column {
-                        Text(
-                            "模型名称",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outline
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                "模型名称",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.outline
+                            )
+                            TextButton(
+                                onClick = { viewModel.refreshModels() },
+                                enabled = baseUrl.isNotBlank() && apiKey.isNotBlank() && !state.isFetchingModels,
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                            ) {
+                                Icon(
+                                    Icons.Filled.Refresh,
+                                    contentDescription = "刷新模型列表",
+                                    modifier = Modifier.size(16.dp),
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Spacer(Modifier.width(4.dp))
+                                Text(
+                                    "刷新列表",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
                         Spacer(Modifier.height(4.dp))
-                        var expanded by remember { mutableStateOf(false) }
-                        Box {
+                        if (isModelManualInput) {
                             OutlinedTextField(
                                 value = selectedModel,
-                                onValueChange = { },
-                                readOnly = true,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { expanded = true },
-                                shape = RoundedCornerShape(8.dp),
-                                trailingIcon = {
-                                    Icon(Icons.Filled.KeyboardArrowDown, "展开")
+                                onValueChange = {
+                                    selectedModel = it
+                                    viewModel.onModelSelected(it)
                                 },
+                                placeholder = { Text("请输入模型名称") },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(8.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
                                     unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                                     focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
                                 )
                             )
-                            DropdownMenu(
-                                expanded = expanded,
-                                onDismissRequest = { expanded = false },
-                                modifier = Modifier.fillMaxWidth(0.9f)
-                            ) {
-                                modelOptions.forEach { model ->
-                                    DropdownMenuItem(
-                                        text = { Text(model) },
-                                        onClick = {
-                                            selectedModel = model
-                                            expanded = false
+                        } else {
+                            Box {
+                                OutlinedTextField(
+                                    value = selectedModel.ifEmpty { "请先配置 URL 和 Key" },
+                                    onValueChange = { },
+                                    readOnly = true,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clickable { modelDropdownExpanded = state.availableModels.isNotEmpty() },
+                                    shape = RoundedCornerShape(8.dp),
+                                    trailingIcon = {
+                                        if (state.isFetchingModels) {
+                                            CircularProgressIndicator(
+                                                modifier = Modifier.size(20.dp),
+                                                strokeWidth = 2.dp
+                                            )
+                                        } else {
+                                            Icon(Icons.Filled.KeyboardArrowDown, "展开")
                                         }
+                                    },
+                                    colors = OutlinedTextFieldDefaults.colors(
+                                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+                                    )
+                                )
+                                DropdownMenu(
+                                    expanded = modelDropdownExpanded && state.availableModels.isNotEmpty(),
+                                    onDismissRequest = { modelDropdownExpanded = false },
+                                    modifier = Modifier.fillMaxWidth(0.9f)
+                                ) {
+                                    state.availableModels.forEach { model ->
+                                        DropdownMenuItem(
+                                            text = { Text(model) },
+                                            onClick = {
+                                                selectedModel = model
+                                                viewModel.onModelSelected(model)
+                                                modelDropdownExpanded = false
+                                            },
+                                            leadingIcon = if (model == selectedModel) {
+                                                { Icon(Icons.Filled.CheckCircle, "已选", tint = MaterialTheme.colorScheme.primary) }
+                                            } else null
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    // 5. 连接测试结果
+                    state.connectionTestResult?.let { result ->
+                        when (result) {
+                            is ConnectionTestResult.Success -> {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Filled.CheckCircle,
+                                        "成功",
+                                        tint = MaterialTheme.colorScheme.secondary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        "连接成功，可用模型 ${result.modelCount} 个",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.secondary
+                                    )
+                                }
+                            }
+                            is ConnectionTestResult.Failure -> {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Filled.Error,
+                                        "失败",
+                                        tint = MaterialTheme.colorScheme.error,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                    Text(
+                                        result.message,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error
                                     )
                                 }
                             }
                         }
                     }
 
-                    // 保存按钮
-                    Button(
-                        onClick = {
-                            viewModel.updateApiConfig(baseUrl, apiKey, selectedModel)
-                        },
+                    // 6. 操作按钮
+                    Row(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp)
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        Text("保存配置")
+                        OutlinedButton(
+                            onClick = {
+                                viewModel.testConnection(baseUrl, apiKey)
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(8.dp),
+                            enabled = baseUrl.isNotBlank() && apiKey.isNotBlank() && !state.isTestingConnection
+                        ) {
+                            if (state.isTestingConnection) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp
+                                )
+                                Spacer(Modifier.width(4.dp))
+                            }
+                            Text("测试连接")
+                        }
+                        Button(
+                            onClick = {
+                                viewModel.saveApiConfig(baseUrl, apiKey, selectedModel)
+                            },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(8.dp),
+                            enabled = !state.isSaving
+                        ) {
+                            if (state.isSaving) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(16.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                                Spacer(Modifier.width(4.dp))
+                            }
+                            Text("保存配置")
+                        }
                     }
                 }
             }
