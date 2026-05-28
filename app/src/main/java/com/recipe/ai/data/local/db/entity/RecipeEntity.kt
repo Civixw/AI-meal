@@ -17,5 +17,7 @@ data class RecipeEntity(
     val steps: String,
     val tips: String?,
     val source: String,
-    val createdAt: Long
+    val createdAt: Long,
+    val imageUrl: String? = null,
+    val imageLocalPath: String? = null
 )

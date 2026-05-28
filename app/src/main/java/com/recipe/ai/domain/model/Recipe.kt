@@ -12,5 +12,7 @@ data class Recipe(
     val ingredients: List<Ingredient>,
     val steps: List<String>,
     val tips: String? = null,
-    val source: String = "ai_smart"
+    val source: String = "ai_smart",
+    val imageUrl: String? = null,
+    val imageLocalPath: String? = null
 )

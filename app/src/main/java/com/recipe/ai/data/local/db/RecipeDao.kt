@@ -17,4 +17,7 @@ interface RecipeDao {
 
     @Query("SELECT * FROM recipes ORDER BY createdAt DESC")
     fun getAllRecipes(): Flow<List<RecipeEntity>>
+
+    @Query("UPDATE recipes SET imageUrl = :imageUrl, imageLocalPath = :imageLocalPath WHERE id = :recipeId")
+    suspend fun updateRecipeImage(recipeId: Long, imageUrl: String?, imageLocalPath: String?)
 }

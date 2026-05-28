@@ -5,6 +5,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.recipe.ai.data.local.db.AppDatabase
+import com.recipe.ai.data.local.db.MIGRATION_1_2
 import com.recipe.ai.data.local.db.MealDao
 import com.recipe.ai.data.local.db.RecipeDao
 import com.recipe.ai.data.local.db.UserDao
@@ -21,6 +22,7 @@ object DatabaseModule {
     @Provides @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "ai_recipe.db")
+            .addMigrations(MIGRATION_1_2)
             .fallbackToDestructiveMigration()
             .addCallback(object : RoomDatabase.Callback() {
                 override fun onCreate(db: SupportSQLiteDatabase) {
