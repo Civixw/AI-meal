@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "user_preferences")
@@ -28,9 +29,6 @@ class UserPreferences(private val context: Context) {
     val apiBaseUrl: Flow<String> = context.dataStore.data
         .map { it[API_BASE_URL] ?: "https://api.openai.com/v1" }
 
-    val apiKey: Flow<String> = context.dataStore.data
-        .map { it[API_KEY] ?: "" }
-
     val modelName: Flow<String> = context.dataStore.data
         .map { it[MODEL_NAME] ?: "gpt-4o-mini" }
 
@@ -50,11 +48,18 @@ class UserPreferences(private val context: Context) {
         context.dataStore.edit { it[ONBOARDING_COMPLETED] = completed }
     }
 
-    suspend fun setApiConfig(baseUrl: String, key: String, model: String) {
+    suspend fun setApiConfig(baseUrl: String, model: String) {
         context.dataStore.edit {
             it[API_BASE_URL] = baseUrl
-            it[API_KEY] = key
             it[MODEL_NAME] = model
+        }
+    }
+
+    suspend fun migrateApiKeyIfNeeded(securePreferences: SecurePreferences) {
+        val oldKey = context.dataStore.data.map { it[API_KEY] ?: "" }.first()
+        if (oldKey.isNotEmpty() && securePreferences.getApiKeySync().isEmpty()) {
+            securePreferences.saveApiKey(oldKey)
+            context.dataStore.edit { it.remove(API_KEY) }
         }
     }
 
