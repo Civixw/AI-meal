@@ -54,8 +54,11 @@
 | 组件 | 文件 | 说明 |
 |------|------|------|
 | AiModels | `data/remote/ai/AiModels.kt` | OpenAI 兼容 API 请求/响应模型 |
-| AiService | `data/remote/ai/AiService.kt` | AI API 客户端（支持文本和图片） |
+| AiService | `data/remote/ai/AiService.kt` | AI API 客户端，AiTask 枚举区分识图/推荐，自动选模型 |
+| VendorPresets | `data/remote/ai/VendorPresets.kt` | 厂商预设（3 个厂商，内置识图+推荐模型） |
+| AiConfigManager | `data/remote/ai/AiConfigManager.kt` | 厂商列表获取 + 连接测试（POST chat/completions） |
 | PromptBuilder | `data/remote/ai/PromptBuilder.kt` | Prompt 构建器（食材识别 + 菜谱推荐） |
+| SecurePreferences | `data/local/datastore/SecurePreferences.kt` | 加密存储 API Key |
 
 ### 5. 引导页（Onboarding）✅
 
@@ -115,7 +118,7 @@
 设置页功能：
 - Profile 区域：展示用户档案（基本信息、健康目标、忌口、口味偏好、菜系偏好）
 - 9 个字段均支持独立编辑，点击编辑图标弹出对应编辑器，即时保存
-- AI 配置区域：API Base URL、API Key（密码遮罩）、模型名称（下拉选择）
+- AI 配置区域：厂商选择（3 个预设厂商，模型后台指定）、API Key（密码遮罩）、测试连接、保存
 - 应用设置：深色模式、通知开关
 - 关于：版本号、服务条款、隐私政策
 - 保存成功/失败 Snackbar 反馈
@@ -142,11 +145,14 @@ app/src/main/java/com/recipe/ai/
 │   │   │       ├── RecipeEntity.kt
 │   │   │       └── MealRecordEntity.kt
 │   │   └── datastore/
-│   │       └── UserPreferences.kt
+│   │       ├── UserPreferences.kt
+│   │       └── SecurePreferences.kt
 │   └── remote/
 │       └── ai/
 │           ├── AiModels.kt
 │           ├── AiService.kt
+│           ├── AiConfigManager.kt
+│           ├── VendorPresets.kt
 │           └── PromptBuilder.kt
 ├── domain/
 │   ├── model/
@@ -212,6 +218,32 @@ app/src/main/java/com/recipe/ai/
 
 ## 最近更新
 
+### 2026-05-28 AI 配置简化
+
+将 AI 配置从「选厂商 + 填 Base URL + 填模型名」简化为「选厂商 + 填 API Key」，模型由厂商预设：
+
+| 改动 | 文件 |
+|------|------|
+| VendorPreset 内置 visionModel/textModel，精简为 3 个厂商 | `VendorPresets.kt` |
+| AiConfigManager 移除 fetchModels，testConnection 改用 /chat/completions | `AiConfigManager.kt` |
+| UserPreferences 用 selectedVendorName 替代 apiBaseUrl/modelName | `UserPreferences.kt` |
+| SettingsState 移除模型相关字段，简化 ConnectionTestResult | `SettingsViewModel.kt` |
+| SettingsViewModel 移除 fetch/auto-fetch/refreshModels，加入厂商迁移 | `SettingsViewModel.kt` |
+| AiService 新增 AiTask 枚举（RECOMMEND/VISION），自动选择对应模型 | `AiService.kt` |
+| SettingsScreen 移除 Base URL 和模型选择器，只保留厂商 + API Key | `SettingsScreen.kt` |
+| withContext(Dispatchers.IO) 修复 NetworkOnMainThreadException | `AiConfigManager.kt`, `AiService.kt` |
+
+3 个预设厂商：
+
+| 厂商 | 识图模型 | 推荐模型 |
+|------|---------|---------|
+| OpenAI | gpt-4o-mini | gpt-4.1-mini |
+| 阿里云 (DashScope) | qwen-vl-max | qwen-max |
+| 智谱 GLM | glm-4v-flash | glm-4-plus |
+
+- **设计文档**：`docs/superpowers/specs/2026-05-28-simplify-ai-config-design.md`
+- **实现计划**：`docs/superpowers/plans/2026-05-28-simplify-ai-config.md`
+
 ### 2026-05-28 设置页编辑功能实现
 
 设置页 Profile 区域编辑按钮现已可用：
@@ -241,6 +273,8 @@ app/src/main/java/com/recipe/ai/
 
 - **设计文档**：`docs/superpowers/specs/2026-05-27-ai-meal-planner-design.md`
 - **设置页编辑设计**：`docs/superpowers/specs/2026-05-28-settings-edit-profile-design.md`
+- **AI 配置简化设计**：`docs/superpowers/specs/2026-05-28-simplify-ai-config-design.md`
 - **UI 设计稿**：`UI设计.md`（HTML + Tailwind CSS，可浏览器预览）
 - **实现计划**：`docs/superpowers/plans/2026-05-27-ai-meal-planner.md`
 - **设置页编辑计划**：`docs/superpowers/plans/2026-05-28-settings-edit-profile.md`
+- **AI 配置简化计划**：`docs/superpowers/plans/2026-05-28-simplify-ai-config.md`
