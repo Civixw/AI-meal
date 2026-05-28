@@ -42,6 +42,7 @@ class SettingsViewModelTest {
         every { securePreferences.apiKey } returns flowOf("")
         every { aiConfigManager.getVendors() } returns VendorPreset.all()
         coEvery { userPreferences.migrateApiKeyIfNeeded(any()) } just runs
+        coEvery { userPreferences.migrateVendorIfNeeded() } just runs
         coEvery { userPreferences.setSelectedVendor(any()) } just runs
         every { userRepository.userProfile } returns flowOf(null)
 
@@ -56,25 +57,28 @@ class SettingsViewModelTest {
     }
 
     @Test
-    fun `onVendorSelected auto-fills base URL for vendor`() =
+    fun `onVendorSelected updates selected vendor in state`() =
         runTest {
             val vendor = VendorPreset.all().first()
             viewModel.onVendorSelected(vendor)
             testDispatcher.scheduler.advanceUntilIdle()
 
             val state = viewModel.state.first()
-            assertEquals(vendor.baseUrl, state.apiBaseUrl)
             assertEquals(vendor, state.selectedVendor)
         }
 
     @Test
-    fun `saveApiConfig calls secure preferences and user preferences`() =
+    fun `saveApiConfig calls secure preferences and sets vendor`() =
         runTest {
-            viewModel.saveApiConfig("https://api.test.com/v1", "sk-test", "test-model")
+            val vendor = VendorPreset.all().first()
+            viewModel.onVendorSelected(vendor)
+            testDispatcher.scheduler.advanceUntilIdle()
+
+            viewModel.saveApiConfig("sk-test")
             testDispatcher.scheduler.advanceUntilIdle()
 
             coVerify { securePreferences.saveApiKey("sk-test") }
-            coVerify { userPreferences.setSelectedVendor("OpenAI") }
+            coVerify { userPreferences.setSelectedVendor(vendor.name) }
         }
 
     @Test
@@ -82,7 +86,7 @@ class SettingsViewModelTest {
         runTest {
             coEvery { aiConfigManager.testConnection(any(), any()) } returns Result.success(true)
 
-            viewModel.testConnection("https://api.test.com/v1", "sk-test")
+            viewModel.testConnection()
             testDispatcher.scheduler.advanceUntilIdle()
 
             val result = viewModel.state.first().connectionTestResult
@@ -95,7 +99,7 @@ class SettingsViewModelTest {
             coEvery { aiConfigManager.testConnection(any(), any()) } returns
                 Result.failure(Exception("连接失败"))
 
-            viewModel.testConnection("https://api.test.com/v1", "bad-key")
+            viewModel.testConnection()
             testDispatcher.scheduler.advanceUntilIdle()
 
             val result = viewModel.state.first().connectionTestResult

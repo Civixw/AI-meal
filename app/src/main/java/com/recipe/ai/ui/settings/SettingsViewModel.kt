@@ -15,9 +15,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class SettingsState(
-    val apiBaseUrl: String = "",
     val apiKey: String = "",
-    val modelName: String = "",
     val darkMode: Boolean = false,
     val notificationsEnabled: Boolean = true,
     val userProfile: UserProfile? = null,
@@ -28,15 +26,12 @@ data class SettingsState(
     val error: String? = null,
     val selectedVendor: VendorPreset? = null,
     val vendorList: List<VendorPreset> = emptyList(),
-    val availableModels: List<String> = emptyList(),
-    val isFetchingModels: Boolean = false,
     val isTestingConnection: Boolean = false,
-    val connectionTestResult: ConnectionTestResult? = null,
-    val modelFetchError: String? = null
+    val connectionTestResult: ConnectionTestResult? = null
 )
 
 sealed class ConnectionTestResult {
-    data class Success(val modelCount: Int) : ConnectionTestResult()
+    data object Success : ConnectionTestResult()
     data class Failure(val message: String) : ConnectionTestResult()
 }
 
@@ -55,6 +50,7 @@ class SettingsViewModel @Inject constructor(
         loadSettings()
         loadUserProfile()
         migrateApiKey()
+        migrateVendor()
     }
 
     private fun migrateApiKey() {
@@ -63,8 +59,15 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
+    private fun migrateVendor() {
+        viewModelScope.launch {
+            userPreferences.migrateVendorIfNeeded()
+        }
+    }
+
     private fun loadSettings() {
-        _state.update { it.copy(vendorList = aiConfigManager.getVendors()) }
+        val vendors = aiConfigManager.getVendors()
+        _state.update { it.copy(vendorList = vendors) }
 
         viewModelScope.launch {
             securePreferences.apiKey.collect { key ->
@@ -73,16 +76,8 @@ class SettingsViewModel @Inject constructor(
         }
         viewModelScope.launch {
             userPreferences.selectedVendorName.collect { name ->
-                val vendor = state.value.vendorList.find { it.name == name }
-                if (vendor != null) {
-                    _state.update {
-                        it.copy(
-                            selectedVendor = vendor,
-                            apiBaseUrl = vendor.baseUrl,
-                            modelName = vendor.textModel
-                        )
-                    }
-                }
+                val vendor = vendors.find { it.name == name } ?: vendors.first()
+                _state.update { it.copy(selectedVendor = vendor) }
             }
         }
         viewModelScope.launch {
@@ -115,35 +110,26 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun onBaseUrlChanged(url: String) {
-        _state.update { it.copy(apiBaseUrl = url) }
-    }
-
     fun onApiKeyChanged(key: String) {
         _state.update { it.copy(apiKey = key) }
     }
 
     fun onVendorSelected(vendor: VendorPreset) {
         _state.update { it.copy(selectedVendor = vendor) }
-        onBaseUrlChanged(vendor.baseUrl)
     }
 
-    fun onModelSelected(model: String) {
-        _state.update { it.copy(modelName = model) }
-    }
-
-    fun testConnection(baseUrl: String, apiKey: String) {
+    fun testConnection() {
+        val vendor = _state.value.selectedVendor ?: return
+        val apiKey = _state.value.apiKey
         viewModelScope.launch {
             _state.update { it.copy(isTestingConnection = true, connectionTestResult = null) }
-            val result = aiConfigManager.testConnection(baseUrl, apiKey)
+            val result = aiConfigManager.testConnection(vendor.baseUrl, apiKey)
             result.fold(
                 onSuccess = {
                     _state.update {
                         it.copy(
                             isTestingConnection = false,
-                            connectionTestResult = ConnectionTestResult.Success(
-                                _state.value.availableModels.size
-                            )
+                            connectionTestResult = ConnectionTestResult.Success
                         )
                     }
                 },
@@ -161,20 +147,16 @@ class SettingsViewModel @Inject constructor(
         }
     }
 
-    fun saveApiConfig(baseUrl: String, apiKey: String, modelName: String) {
+    fun saveApiConfig(apiKey: String) {
+        val vendor = _state.value.selectedVendor ?: return
         viewModelScope.launch {
             try {
                 _state.update { it.copy(isSaving = true) }
                 securePreferences.saveApiKey(apiKey)
-                val vendor = _state.value.selectedVendor
-                if (vendor != null) {
-                    userPreferences.setSelectedVendor(vendor.name)
-                }
+                userPreferences.setSelectedVendor(vendor.name)
                 _state.update {
                     it.copy(
-                        apiBaseUrl = baseUrl,
                         apiKey = apiKey,
-                        modelName = modelName,
                         isSaving = false,
                         saveSuccess = true
                     )

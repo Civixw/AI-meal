@@ -11,21 +11,30 @@ import okhttp3.RequestBody.Companion.toRequestBody
 import javax.inject.Inject
 import javax.inject.Singleton
 
+enum class AiTask { RECOMMEND, VISION }
+
 @Singleton
 class AiService @Inject constructor(
     private val client: OkHttpClient,
     private val gson: Gson,
     private val userPreferences: UserPreferences,
-    private val securePreferences: SecurePreferences,
-    private val aiConfigManager: AiConfigManager
+    private val securePreferences: SecurePreferences
 ) {
-    suspend fun chat(messages: List<ChatMessage>): String {
+    private suspend fun resolveModel(task: AiTask): String {
         val vendorName = userPreferences.selectedVendorName.first()
-        val vendor = aiConfigManager.getVendors().find { it.name == vendorName }
-            ?: VendorPreset.all().first()
+        val vendor = VendorPreset.all().find { it.name == vendorName } ?: VendorPreset.all().first()
+        return when (task) {
+            AiTask.RECOMMEND -> vendor.textModel
+            AiTask.VISION -> vendor.visionModel
+        }
+    }
+
+    suspend fun chat(messages: List<ChatMessage>, task: AiTask = AiTask.RECOMMEND): String {
+        val vendorName = userPreferences.selectedVendorName.first()
+        val vendor = VendorPreset.all().find { it.name == vendorName } ?: VendorPreset.all().first()
         val baseUrl = vendor.baseUrl
         val apiKey = securePreferences.apiKey.first()
-        val model = vendor.textModel
+        val model = resolveModel(task)
 
         val request = ChatRequest(model = model, messages = messages)
         val json = gson.toJson(request)

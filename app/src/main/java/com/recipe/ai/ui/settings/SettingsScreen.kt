@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -20,7 +19,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -43,19 +41,14 @@ fun SettingsScreen(
     var currentEdit by remember { mutableStateOf<EditTarget?>(null) }
 
     // AI 配置本地状态
-    var baseUrl by remember { mutableStateOf(state.apiBaseUrl) }
     var apiKey by remember { mutableStateOf(state.apiKey) }
-    var selectedModel by remember { mutableStateOf(state.modelName) }
     var apiKeyVisible by remember { mutableStateOf(false) }
     var vendorDropdownExpanded by remember { mutableStateOf(false) }
-    var isModelManualInput by remember { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    LaunchedEffect(state.apiBaseUrl, state.apiKey, state.modelName) {
-        baseUrl = state.apiBaseUrl
+    LaunchedEffect(state.apiKey) {
         apiKey = state.apiKey
-        selectedModel = state.modelName
     }
 
     LaunchedEffect(state.saveSuccess, state.error) {
@@ -242,7 +235,7 @@ fun SettingsScreen(
                         Spacer(Modifier.height(4.dp))
                         Box {
                             OutlinedTextField(
-                                value = state.selectedVendor?.name ?: "请选择厂商",
+                                value = state.selectedVendor?.displayName ?: "请选择厂商",
                                 onValueChange = { },
                                 readOnly = true,
                                 modifier = Modifier.fillMaxWidth(),
@@ -270,18 +263,15 @@ fun SettingsScreen(
                                         text = {
                                             Column {
                                                 Text(vendor.name, style = MaterialTheme.typography.bodyMedium)
-                                                if (vendor.baseUrl.isNotEmpty()) {
-                                                    Text(
-                                                        vendor.baseUrl,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.outline
-                                                    )
-                                                }
+                                                Text(
+                                                    "支持识图 + 智能推荐",
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    color = MaterialTheme.colorScheme.outline
+                                                )
                                             }
                                         },
                                         onClick = {
                                             viewModel.onVendorSelected(vendor)
-                                            baseUrl = vendor.baseUrl
                                             vendorDropdownExpanded = false
                                         },
                                         leadingIcon = if (vendor == state.selectedVendor) {
@@ -293,33 +283,7 @@ fun SettingsScreen(
                         }
                     }
 
-                    // 2. API Base URL
-                    Column {
-                        Text(
-                            "API 基础 URL",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        OutlinedTextField(
-                            value = baseUrl,
-                            onValueChange = {
-                                baseUrl = it
-                                viewModel.onBaseUrlChanged(it)
-                            },
-                            placeholder = { Text("https://api.openai.com/v1") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(8.dp),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                            )
-                        )
-                    }
-
-                    // 3. API Key
+                    // 2. API Key
                     Column {
                         Text(
                             "API 密钥",
@@ -353,32 +317,7 @@ fun SettingsScreen(
                         )
                     }
 
-                    // 4. 模型名称
-                    Column {
-                        Text(
-                            "模型名称",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.outline
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        OutlinedTextField(
-                            value = selectedModel,
-                            onValueChange = {
-                                selectedModel = it
-                                viewModel.onModelSelected(it)
-                            },
-                            placeholder = { Text("请输入模型名称") },
-                            singleLine = true,
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(8.dp),
-                            colors = OutlinedTextFieldDefaults.colors(
-                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLowest
-                            )
-                        )
-                    }
-
-                    // 5. 连接测试结果
+                    // 3. 连接测试结果
                     state.connectionTestResult?.let { result ->
                         when (result) {
                             is ConnectionTestResult.Success -> {
@@ -393,7 +332,7 @@ fun SettingsScreen(
                                         modifier = Modifier.size(18.dp)
                                     )
                                     Text(
-                                        "连接成功，可用模型 ${result.modelCount} 个",
+                                        "连接成功",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.secondary
                                     )
@@ -420,18 +359,18 @@ fun SettingsScreen(
                         }
                     }
 
-                    // 6. 操作按钮
+                    // 4. 操作按钮
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         OutlinedButton(
-                            onClick = {
-                                viewModel.testConnection(baseUrl, apiKey)
-                            },
+                            onClick = { viewModel.testConnection() },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(8.dp),
-                            enabled = baseUrl.isNotBlank() && apiKey.isNotBlank() && !state.isTestingConnection
+                            enabled = state.selectedVendor != null
+                                && apiKey.isNotBlank()
+                                && !state.isTestingConnection
                         ) {
                             if (state.isTestingConnection) {
                                 CircularProgressIndicator(
@@ -443,9 +382,7 @@ fun SettingsScreen(
                             Text("测试连接")
                         }
                         Button(
-                            onClick = {
-                                viewModel.saveApiConfig(baseUrl, apiKey, selectedModel)
-                            },
+                            onClick = { viewModel.saveApiConfig(apiKey) },
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(8.dp),
                             enabled = !state.isSaving
