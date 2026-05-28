@@ -18,7 +18,7 @@ data class VendorPreset(
                 name = "阿里云 (DashScope)",
                 baseUrl = "https://dashscope.aliyuncs.com/compatible-mode/v1",
                 visionModel = "qwen-vl-max",
-                textModel = "qwen-max"
+                textModel = "qwen-turbo"
             ),
             VendorPreset(
                 name = "智谱 GLM",

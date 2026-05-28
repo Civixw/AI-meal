@@ -103,8 +103,8 @@ fun SettingsScreen(
                             InfoCard(
                                 label = "性别",
                                 value = when (state.userProfile?.gender) {
-                                    com.recipe.ai.domain.model.Gender.MALE -> "男性"
-                                    com.recipe.ai.domain.model.Gender.FEMALE -> "女性"
+                                    com.recipe.ai.domain.model.Gender.MALE -> "男"
+                                    com.recipe.ai.domain.model.Gender.FEMALE -> "女"
                                     com.recipe.ai.domain.model.Gender.OTHER -> "其他"
                                     null -> "未设置"
                                 },
@@ -522,18 +522,18 @@ fun SettingsScreen(
                 when (currentEdit) {
                     EditTarget.GENDER -> {
                         val genderLabel = when (profile.gender) {
-                            com.recipe.ai.domain.model.Gender.MALE -> "男性"
-                            com.recipe.ai.domain.model.Gender.FEMALE -> "女性"
+                            com.recipe.ai.domain.model.Gender.MALE -> "男"
+                            com.recipe.ai.domain.model.Gender.FEMALE -> "女"
                             com.recipe.ai.domain.model.Gender.OTHER -> "其他"
                         }
                         SingleSelectBottomSheet(
                             title = "性别",
-                            options = listOf("男性", "女性", "其他"),
+                            options = listOf("男", "女", "其他"),
                             selectedOption = genderLabel,
                             onSelect = { label ->
                                 val newGender = when (label) {
-                                    "男性" -> com.recipe.ai.domain.model.Gender.MALE
-                                    "女性" -> com.recipe.ai.domain.model.Gender.FEMALE
+                                    "男" -> com.recipe.ai.domain.model.Gender.MALE
+                                    "女" -> com.recipe.ai.domain.model.Gender.FEMALE
                                     else -> com.recipe.ai.domain.model.Gender.OTHER
                                 }
                                 viewModel.updateUserProfile(profile.copy(gender = newGender))
