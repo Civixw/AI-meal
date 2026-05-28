@@ -85,12 +85,17 @@ class RecommendationViewModel @Inject constructor(
                     }
                 )
 
+                // 查询近 7 天推荐过的菜名，避免重复推荐
+                val sevenDaysAgo = System.currentTimeMillis() - 7 * 24 * 60 * 60 * 1000L
+                val historyNames = recipeRepository.getRecentRecipeNames(since = sevenDaysAgo)
+
                 val ingredientsText = ingredients?.joinToString(", ") ?: null
                 val prompt = PromptBuilder().buildRecipeRecommendationPrompt(
                     userProfile = profile,
                     mealType = mealType,
                     eatenMeals = eatenMealsText,
-                    ingredients = ingredientsText
+                    ingredients = ingredientsText,
+                    historyRecipes = historyNames
                 )
 
                 val response = aiService.chat(listOf(

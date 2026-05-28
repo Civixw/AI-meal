@@ -95,15 +95,34 @@
 - 浮动按钮：拍照识食材 + 智能推荐（药丸形 FAB）
 - 底部导航：首页 / 历史 / 设置
 
-### 7. 占位页面 ✅
+### 7. 智能推荐（Recommendation）✅
+
+与 UI 设计稿对齐：
+
+| 组件 | 文件 | 说明 |
+|------|------|------|
+| RecommendationViewModel | `ui/recommendation/RecommendationViewModel.kt` | 加载用户档案、构建 prompt、调用 AI、解析 JSON、获取食物图片 |
+| RecommendationScreen | `ui/recommendation/RecommendationScreen.kt` | AI 智能食谱页面，Hero 区域 + 菜谱卡片列表 + 刷新 FAB |
+| RecipeCard | `ui/recommendation/components/RecipeCard.kt` | 菜谱卡片（4:3 食物图片 + 菜名 + 热量 + 难度 + 收藏按钮） |
+| UnsplashApi | `data/remote/image/UnsplashApi.kt` | 根据菜名搜索 Unsplash 食物照片 |
+| ImageCacheManager | `data/local/image/ImageCacheManager.kt` | 下载图片并缓存到本地 `cache/recipes/{id}.jpg` |
+
+推荐流程：
+1. 获取用户档案、今日已吃餐食
+2. 构建 Prompt（BMI、目标、忌口、口味、热量预算）
+3. 调用 AI（AiTask.RECOMMEND → 阿里云 qwen-turbo / OpenAI gpt-4.1-mini）
+4. 解析 JSON → 保存 Recipe 到 Room
+5. 搜索 Unsplash → 下载图片 → 缓存本地 → 更新 Recipe
+6. UI 先展示文字，图片逐步填充
+
+### 8. 占位页面
 
 以下页面已有路由占位，待后续实现：
 - 拍照识食材（Camera）
-- 智能推荐（Recommendation）
 - 菜谱详情（Recipe Detail）
 - 历史记录（History）
 
-### 8. 设置页 ✅
+### 9. 设置页 ✅
 
 完整的设置页面，与 UI 设计稿对齐：
 
@@ -147,13 +166,17 @@ app/src/main/java/com/recipe/ai/
 │   │   └── datastore/
 │   │       ├── UserPreferences.kt
 │   │       └── SecurePreferences.kt
+│   │   └── image/
+│   │       └── ImageCacheManager.kt
 │   └── remote/
-│       └── ai/
-│           ├── AiModels.kt
-│           ├── AiService.kt
-│           ├── AiConfigManager.kt
-│           ├── VendorPresets.kt
-│           └── PromptBuilder.kt
+│       ├── ai/
+│       │   ├── AiModels.kt
+│       │   ├── AiService.kt
+│       │   ├── AiConfigManager.kt
+│       │   ├── VendorPresets.kt
+│       │   └── PromptBuilder.kt
+│       └── image/
+│           └── UnsplashApi.kt
 ├── domain/
 │   ├── model/
 │   │   ├── Enums.kt
@@ -209,7 +232,7 @@ app/src/main/java/com/recipe/ai/
 | 优先级 | 功能 | 说明 |
 |--------|------|------|
 | P0 | 拍照识食材 | CameraX 拍照 + ML Kit 识别 + AI 确认 |
-| P0 | 智能推荐 | 无拍照时根据档案推荐菜谱 |
+| P0 | 智能推荐 | ✅ 已完成：根据档案推荐菜谱 + Unsplash 食物图片 |
 | P0 | 菜谱详情 | 营养环形图、食材清单、烹饪步骤、标记完成 |
 | P1 | 历史记录 | 周热量趋势图、每日三餐展开 |
 | P1 | 设置页 | 档案编辑 ✅、API 配置 ✅、主题切换 ✅、通知开关 ✅ |
@@ -217,6 +240,40 @@ app/src/main/java/com/recipe/ai/
 | P2 | 周报统计 | 热量趋势、营养素分布 |
 
 ## 最近更新
+
+### 2026-05-28 智能推荐多样性优化
+
+修复智能推荐反复推荐相同菜品的问题：
+- 新增 `getRecentRecipeNames` 查询，获取近 7 天推荐过的菜名（上限 20）
+- Prompt 中追加"近期已推荐过的菜品：xxx、xxx，请避免推荐以上菜品"
+- temperature 从 0.7 调整为 0.9，提高输出多样性
+
+| 改动 | 文件 |
+|------|------|
+| RecipeDao 新增 getRecentRecipeNames 查询 | `RecipeDao.kt` |
+| RecipeRepository 新增 getRecentRecipeNames 方法 | `RecipeRepository.kt` |
+| PromptBuilder 新增 historyRecipes 参数，追加避免重复的 prompt | `PromptBuilder.kt` |
+| RecommendationViewModel 查询近 7 天历史并传入 PromptBuilder | `RecommendationViewModel.kt` |
+| temperature 0.7 → 0.9 | `AiModels.kt` |
+
+### 2026-05-28 菜谱图片功能
+
+AI 智能推荐生成的菜谱自动匹配 Unsplash 食物照片，首次加载后缓存到本地。
+
+| 改动 | 文件 |
+|------|------|
+| Recipe 模型新增 imageUrl/imageLocalPath 字段 | `Recipe.kt` |
+| RecipeEntity 新增对应列，DB 版本 1→2 | `RecipeEntity.kt`, `AppDatabase.kt` |
+| RecipeDao 新增 updateRecipeImage 方法 | `RecipeDao.kt` |
+| RecipeRepository 映射新字段 + updateRecipeImage | `RecipeRepository.kt` |
+| 新建 UnsplashApi，根据菜名搜索食物照片 | `data/remote/image/UnsplashApi.kt` |
+| 新建 ImageCacheManager，下载并缓存到本地 | `data/local/image/ImageCacheManager.kt` |
+| RecommendationViewModel 注入图片服务，AI 返回后同步获取图片 | `RecommendationViewModel.kt` |
+| RecipeCard 用 Coil AsyncImage 展示图片，带 placeholder/fallback | `RecipeCard.kt` |
+| 添加 Coil 依赖 | `libs.versions.toml`, `build.gradle.kts` |
+
+- **设计文档**：`docs/superpowers/specs/2026-05-28-recipe-images-design.md`
+- **实现计划**：`docs/superpowers/plans/2026-05-28-recipe-images.md`
 
 ### 2026-05-28 AI 配置简化
 
@@ -238,7 +295,7 @@ app/src/main/java/com/recipe/ai/
 | 厂商 | 识图模型 | 推荐模型 |
 |------|---------|---------|
 | OpenAI | gpt-4o-mini | gpt-4.1-mini |
-| 阿里云 (DashScope) | qwen-vl-max | qwen-max |
+| 阿里云 (DashScope) | qwen-vl-max | qwen-turbo |
 | 智谱 GLM | glm-4v-flash | glm-4-plus |
 
 - **设计文档**：`docs/superpowers/specs/2026-05-28-simplify-ai-config-design.md`
@@ -274,7 +331,9 @@ app/src/main/java/com/recipe/ai/
 - **设计文档**：`docs/superpowers/specs/2026-05-27-ai-meal-planner-design.md`
 - **设置页编辑设计**：`docs/superpowers/specs/2026-05-28-settings-edit-profile-design.md`
 - **AI 配置简化设计**：`docs/superpowers/specs/2026-05-28-simplify-ai-config-design.md`
+- **菜谱图片设计**：`docs/superpowers/specs/2026-05-28-recipe-images-design.md`
 - **UI 设计稿**：`UI设计.md`（HTML + Tailwind CSS，可浏览器预览）
 - **实现计划**：`docs/superpowers/plans/2026-05-27-ai-meal-planner.md`
 - **设置页编辑计划**：`docs/superpowers/plans/2026-05-28-settings-edit-profile.md`
 - **AI 配置简化计划**：`docs/superpowers/plans/2026-05-28-simplify-ai-config.md`
+- **菜谱图片计划**：`docs/superpowers/plans/2026-05-28-recipe-images.md`

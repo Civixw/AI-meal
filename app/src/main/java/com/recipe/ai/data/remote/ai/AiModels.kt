@@ -5,7 +5,7 @@ import com.google.gson.annotations.SerializedName
 data class ChatRequest(
     val model: String,
     val messages: List<ChatMessage>,
-    val temperature: Double = 0.7,
+    val temperature: Double = 0.9,
     @SerializedName("max_tokens") val maxTokens: Int = 2000
 )
 
