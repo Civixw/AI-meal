@@ -1,6 +1,7 @@
 package com.recipe.ai.data.remote.ai
 
 import com.google.gson.Gson
+import com.recipe.ai.data.local.datastore.SecurePreferences
 import com.recipe.ai.data.local.datastore.UserPreferences
 import kotlinx.coroutines.flow.first
 import okhttp3.MediaType.Companion.toMediaType
@@ -14,11 +15,12 @@ import javax.inject.Singleton
 class AiService @Inject constructor(
     private val client: OkHttpClient,
     private val gson: Gson,
-    private val userPreferences: UserPreferences
+    private val userPreferences: UserPreferences,
+    private val securePreferences: SecurePreferences
 ) {
     suspend fun chat(messages: List<ChatMessage>): String {
         val baseUrl = userPreferences.apiBaseUrl.first()
-        val apiKey = userPreferences.apiKey.first()
+        val apiKey = securePreferences.apiKey.first()
         val model = userPreferences.modelName.first()
 
         val request = ChatRequest(model = model, messages = messages)
