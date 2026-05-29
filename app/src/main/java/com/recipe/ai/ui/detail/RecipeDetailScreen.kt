@@ -385,7 +385,7 @@ fun RecipeDetailScreen(
                                             modifier = Modifier.widthIn(min = 80.dp)
                                         )
                                         Text(
-                                            "${ingredient.calories}kcal",
+                                            "${ingredient.calories} kcal",
                                             style = MaterialTheme.typography.titleMedium,
                                             color = MaterialTheme.colorScheme.primary,
                                             modifier = Modifier.widthIn(min = 60.dp),
@@ -406,20 +406,22 @@ fun RecipeDetailScreen(
                                 )
                                 Row(
                                     Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                    horizontalArrangement = Arrangement.End,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
+                                    Spacer(Modifier.weight(1f))
                                     Text(
                                         "食材总热量",
                                         style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.widthIn(min = 80.dp)
                                     )
-                                    Spacer(Modifier.width(8.dp))
                                     Text(
-                                        "${recipe.ingredients.sumOf { it.calories }}kcal",
+                                        "${recipe.ingredients.sumOf { it.calories }} kcal",
                                         style = MaterialTheme.typography.titleMedium,
                                         color = MaterialTheme.colorScheme.primary,
-                                        fontWeight = FontWeight.Bold
+                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.widthIn(min = 60.dp),
+                                        textAlign = TextAlign.End
                                     )
                                 }
                             }
