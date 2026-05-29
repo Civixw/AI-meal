@@ -92,7 +92,8 @@
 - 问候区：左侧日期+问候语+副标题，右侧 glass-card 热量卡片（进度环 + 今日摄入 + 目标 + 剩余）
 - 今日三餐：三张卡片（早餐/午餐/晚餐），区分完成状态
 - Bento 推广区：「解锁更多 Pro 功能」+「时令食材推荐」双卡片
-- 浮动按钮：拍照识食材 + 智能推荐（药丸形 FAB）
+- 浮动按钮：拍照识食材 + 智能推荐（药丸形 FAB，按时间段判断餐次）
+- 已完成餐次拦截：弹窗提示并提供下一餐推荐
 - 底部导航：首页 / 历史 / 设置
 
 ### 7. 智能推荐（Recommendation）✅
@@ -101,19 +102,18 @@
 
 | 组件 | 文件 | 说明 |
 |------|------|------|
-| RecommendationViewModel | `ui/recommendation/RecommendationViewModel.kt` | 加载用户档案、构建 prompt、调用 AI、解析 JSON、获取食物图片 |
-| RecommendationScreen | `ui/recommendation/RecommendationScreen.kt` | AI 智能食谱页面，Hero 区域 + 菜谱卡片列表 + 刷新 FAB |
-| RecipeCard | `ui/recommendation/components/RecipeCard.kt` | 菜谱卡片（4:3 食物图片 + 菜名 + 热量 + 难度 + 收藏按钮） |
-| UnsplashApi | `data/remote/image/UnsplashApi.kt` | 根据菜名搜索 Unsplash 食物照片 |
-| ImageCacheManager | `data/local/image/ImageCacheManager.kt` | 下载图片并缓存到本地 `cache/recipes/{id}.jpg` |
+| RecommendationViewModel | `ui/recommendation/RecommendationViewModel.kt` | 加载用户档案、构建 prompt、调用 AI、解析 JSON |
+| RecommendationScreen | `ui/recommendation/RecommendationScreen.kt` | AI 智能食谱页面，Hero 区域 + 菜谱卡片列表 + 刷新按钮 |
+| RecipeCard | `ui/recommendation/components/RecipeCard.kt` | 菜谱卡片（占位图 + 菜名 + 热量 + 难度 + 收藏按钮） |
 
 推荐流程：
 1. 获取用户档案、今日已吃餐食
-2. 构建 Prompt（BMI、目标、忌口、口味、热量预算）
-3. 调用 AI（AiTask.RECOMMEND → 阿里云 qwen-turbo / OpenAI gpt-4.1-mini）
+2. 构建 Prompt（BMI、目标、忌口、口味、热量预算、难度要求）
+3. 调用 AI（AiTask.RECOMMEND → 阿里云 qwen-turbo / OpenAI gpt-4.1-mini），返回 3 道菜（简单/中等/复杂各一）
 4. 解析 JSON → 保存 Recipe 到 Room
-5. 搜索 Unsplash → 下载图片 → 缓存本地 → 更新 Recipe
-6. UI 先展示文字，图片逐步填充
+5. UI 展示占位图 + 文字信息
+
+餐次专属推荐：首页点击早餐/午餐/晚餐卡片直接进入对应餐次推荐，智能推荐 FAB 按时间段自动判断（10:30 前早餐、10:30-16:30 午餐、16:30 后晚餐）。已完成的餐次会弹窗提示并提供下一餐推荐。
 
 ### 8. 菜谱详情（Recipe Detail）✅
 
@@ -128,7 +128,7 @@
 
 详情页功能：
 - 顶部栏：返回箭头 + App 名称
-- Hero 区：全宽 16:9 食物图片 + 渐变遮罩 + 菜名 + 难度徽章（绿色）+ 时间徽章（橙色）
+- Hero 区：全宽 16:9 占位图 + 渐变遮罩 + 菜名 + 难度徽章（绿色）+ 时间徽章（橙色）
 - 营养 Bento：环形图（蛋白质/脂肪/碳水）+ 三大营养素条 + Quick Details（份数、健康标签）
 - 食材清单：带 checkbox 的食材列表（纯展示），分隔线分隔
 - 烹饪步骤：编号圆形（primary 色）+ 完整步骤文字，每步一张卡片
@@ -270,6 +270,21 @@ app/src/main/java/com/recipe/ai/
 | P2 | 周报统计 | 热量趋势、营养素分布 |
 
 ## 最近更新
+
+### 2026-05-29 推荐体验优化与 Bug 修复
+
+多项推荐系统改进：
+
+| 改动 | 文件 |
+|------|------|
+| 餐次卡片点击直接进入对应餐次推荐（早餐→早餐推荐） | `MealCard.kt`, `HomeScreen.kt`, `AppNavigation.kt` |
+| 详情页和推荐页改用占位图，移除 Unsplash API 调用 | `RecipeDetailScreen.kt`, `RecipeCard.kt` |
+| 移除推荐页小机器人浮动按钮 | `RecommendationScreen.kt` |
+| 难度解析兼容中英文（easy/简单 → EASY 等） | `AiRecipeResponse.kt` |
+| Prompt 指定三道菜分别为简单、中等、复杂 | `PromptBuilder.kt` |
+| 已完成餐次推荐拦截：弹窗提示并提供下一餐推荐按钮 | `HomeScreen.kt` |
+| 智能推荐时间段调整：10:30→午餐，16:30→晚餐 | `HomeScreen.kt` |
+| 修复推荐 ViewModel 缓存 bug：hasLoaded → lastLoadedMealType | `RecommendationViewModel.kt` |
 
 ### 2026-05-28 推荐系统优化与 Bug 修复
 
