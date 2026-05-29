@@ -41,7 +41,9 @@ data class NutrientInfo(
  */
 data class IngredientSuggestion(
     val name: String,
-    val amount: String
+    val amount: String,
+    val grams: Float = 0f,
+    val calories: Int = 0
 )
 
 /**
@@ -51,7 +53,7 @@ fun RecipeSuggestion.toDomain(source: String = "ai_smart"): com.recipe.ai.domain
     return com.recipe.ai.domain.model.Recipe(
         id = 0, // 新菜谱，保存时会生成 ID
         name = name,
-        calories = calories,
+        calories = ingredients.sumOf { it.calories }.takeIf { it > 0 } ?: calories,
         protein = nutrients.protein.toFloat(),
         carbs = nutrients.carbs.toFloat(),
         fat = nutrients.fat.toFloat(),
@@ -63,7 +65,12 @@ fun RecipeSuggestion.toDomain(source: String = "ai_smart"): com.recipe.ai.domain
             else -> RecipeDifficulty.EASY
         },
         ingredients = ingredients.map {
-            com.recipe.ai.domain.model.Ingredient(name = it.name, amount = it.amount)
+            com.recipe.ai.domain.model.Ingredient(
+                name = it.name,
+                amount = it.amount,
+                grams = it.grams,
+                calories = it.calories
+            )
         },
         steps = steps,
         tips = tips,
