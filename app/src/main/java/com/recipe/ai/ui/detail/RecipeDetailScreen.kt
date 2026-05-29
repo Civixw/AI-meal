@@ -359,26 +359,37 @@ fun RecipeDetailScreen(
                                 recipe.ingredients.forEach { ingredient ->
                                     Row(
                                         Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
-                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            modifier = Modifier.weight(1f)
+                                        ) {
                                             Checkbox(
                                                 checked = false,
-                                                onCheckedChange = null, // display only
+                                                onCheckedChange = null,
                                                 colors = CheckboxDefaults.colors(
                                                     checkedColor = MaterialTheme.colorScheme.primary
                                                 )
                                             )
-                                            Text(ingredient.name,
+                                            Text(
+                                                ingredient.name,
                                                 style = MaterialTheme.typography.bodyLarge,
                                                 modifier = Modifier.padding(start = 4.dp)
                                             )
                                         }
                                         Text(
                                             ingredient.amount,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.widthIn(min = 80.dp)
+                                        )
+                                        Text(
+                                            "${ingredient.calories}kcal",
                                             style = MaterialTheme.typography.titleMedium,
-                                            color = MaterialTheme.colorScheme.primary
+                                            color = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.widthIn(min = 60.dp),
+                                            textAlign = TextAlign.End
                                         )
                                     }
                                     if (ingredient != recipe.ingredients.last()) {
@@ -387,6 +398,29 @@ fun RecipeDetailScreen(
                                             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
                                         )
                                     }
+                                }
+                                // Total row
+                                HorizontalDivider(
+                                    modifier = Modifier.padding(vertical = 4.dp),
+                                    color = MaterialTheme.colorScheme.outlineVariant
+                                )
+                                Row(
+                                    Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                                    horizontalArrangement = Arrangement.End,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        "食材总热量",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        "${recipe.ingredients.sumOf { it.calories }}kcal",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.primary,
+                                        fontWeight = FontWeight.Bold
+                                    )
                                 }
                             }
                         }
