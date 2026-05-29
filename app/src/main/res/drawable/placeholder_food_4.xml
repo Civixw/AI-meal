@@ -1,0 +1,33 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="300dp"
+    android:viewportWidth="400"
+    android:viewportHeight="300">
+    <!-- Warm yellow background -->
+    <path
+        android:fillColor="#FFF8E1"
+        android:pathData="M0,0h400v300H0z"/>
+    <!-- Plate -->
+    <path
+        android:fillColor="#FFECB3"
+        android:pathData="M200,170m-80,0a80,80 0,1 1,160 0a80,80 0,1 1,-160 0"/>
+    <!-- Bread slice -->
+    <path
+        android:fillColor="#FF8F00"
+        android:pathData="M170,145 Q200,125 230,145 L225,180 Q200,185 175,180 Z"/>
+    <!-- Bread crust -->
+    <path
+        android:fillColor="#E65100"
+        android:pathData="M170,145 Q200,125 230,145 Q200,135 170,145Z"/>
+    <!-- Butter -->
+    <path
+        android:fillColor="#FFD54F"
+        android:pathData="M185,155 L215,155 L213,170 L187,170 Z"/>
+    <!-- Egg -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M200,195m-15,0a15,15 0,1 1,30 0a15,15 0,1 1,-30 0"/>
+    <path
+        android:fillColor="#FFB300"
+        android:pathData="M200,195m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0"/>
+</vector>

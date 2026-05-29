@@ -24,7 +24,6 @@ import com.recipe.ai.ui.recommendation.RecommendationScreen
 import com.recipe.ai.ui.detail.RecipeDetailScreen
 import com.recipe.ai.ui.settings.SettingsScreen
 import com.recipe.ai.domain.model.MealType
-import java.time.LocalTime
 
 object Routes {
     const val ONBOARDING_BASIC = "onboarding_basic"
@@ -101,13 +100,7 @@ fun AppNavigation(userPreferences: UserPreferences) {
         composable(Routes.HOME) {
             HomeScreen(
                 onCameraClick = { navController.navigate(Routes.CAMERA) },
-                onRecommendClick = {
-                    val hour = LocalTime.now().hour
-                    val mealType = when {
-                        hour < 10 -> MealType.BREAKFAST
-                        hour < 14 -> MealType.LUNCH
-                        else -> MealType.DINNER
-                    }
+                onRecommendClick = { mealType ->
                     navController.navigate("recommendation/${mealType.name}")
                 },
                 onRecipeClick = { id, mealType -> navController.navigate("recipe_detail/$id/${mealType.name}") },

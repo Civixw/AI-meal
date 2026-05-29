@@ -15,6 +15,7 @@ import com.recipe.ai.domain.model.Recipe
 import com.recipe.ai.domain.repository.MealRepository
 import com.recipe.ai.domain.repository.RecipeRepository
 import com.recipe.ai.domain.repository.UserRepository
+import com.recipe.ai.domain.usecase.CalorieEstimator
 import com.recipe.ai.domain.usecase.NutritionTracker
 import com.google.gson.Gson
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -39,6 +40,7 @@ class RecommendationViewModel @Inject constructor(
     private val aiService: AiService,
     private val userPreferences: UserPreferences,
     private val nutritionTracker: NutritionTracker,
+    private val calorieEstimator: CalorieEstimator,
     private val unsplashApi: UnsplashApi,
     private val imageCacheManager: ImageCacheManager,
     private val gson: Gson
@@ -46,8 +48,10 @@ class RecommendationViewModel @Inject constructor(
 
     private val _state = MutableStateFlow(RecommendationState())
     val state: StateFlow<RecommendationState> = _state
+    private var lastLoadedMealType: MealType? = null
 
-    fun loadRecommendations(mealType: MealType, ingredients: List<String>? = null) {
+    fun loadRecommendations(mealType: MealType, ingredients: List<String>? = null, forceRefresh: Boolean = false) {
+        if (lastLoadedMealType == mealType && !forceRefresh && _state.value.recipes.isNotEmpty()) return
         viewModelScope.launch {
             _state.value = _state.value.copy(
                 isLoading = true,
@@ -89,13 +93,26 @@ class RecommendationViewModel @Inject constructor(
                 val sevenDaysAgo = System.currentTimeMillis() - 7 * 24 * 60 * 60 * 1000L
                 val historyNames = recipeRepository.getRecentRecipeNames(since = sevenDaysAgo)
 
+                // 计算热量
+                val eatenCalories = completedRecipes.sumOf { it.calories }
+                val dailyCalories = calorieEstimator.estimateDailyNeed(profile)
+                val mealRatio = when (mealType) {
+                    MealType.BREAKFAST -> 0.3
+                    MealType.LUNCH -> 0.4
+                    MealType.DINNER -> 0.3
+                }
+                val mealCalorieBudget = (dailyCalories * mealRatio).toInt()
+
                 val ingredientsText = ingredients?.joinToString(", ") ?: null
                 val prompt = PromptBuilder().buildRecipeRecommendationPrompt(
                     userProfile = profile,
                     mealType = mealType,
                     eatenMeals = eatenMealsText,
                     ingredients = ingredientsText,
-                    historyRecipes = historyNames
+                    historyRecipes = historyNames,
+                    eatenCalories = eatenCalories,
+                    dailyCalories = dailyCalories,
+                    mealCalorieBudget = mealCalorieBudget
                 )
 
                 val response = aiService.chat(listOf(
@@ -110,6 +127,7 @@ class RecommendationViewModel @Inject constructor(
                     recipe.copy(id = id)
                 }
 
+                lastLoadedMealType = mealType
                 _state.value = RecommendationState(
                     recipes = recipes,
                     reason = aiResponse.reason,
@@ -132,9 +150,9 @@ class RecommendationViewModel @Inject constructor(
 
     private suspend fun fetchImages(recipes: List<Recipe>) {
         for (recipe in recipes) {
-            val imageUrl = unsplashApi.searchFoodPhoto(recipe.name)
-            if (imageUrl != null) {
-                val localPath = imageCacheManager.downloadAndCache(imageUrl, recipe.id)
+            val imageUrl = unsplashApi.searchFoodPhoto(recipe.name) ?: continue
+            val localPath = imageCacheManager.downloadAndCache(imageUrl, recipe.id)
+            if (localPath != null) {
                 recipeRepository.updateRecipeImage(recipe.id, imageUrl, localPath)
             }
         }
@@ -147,7 +165,7 @@ class RecommendationViewModel @Inject constructor(
     }
 
     fun refresh() {
-        loadRecommendations(_state.value.mealType)
+        loadRecommendations(_state.value.mealType, forceRefresh = true)
     }
 
     fun clearError() {

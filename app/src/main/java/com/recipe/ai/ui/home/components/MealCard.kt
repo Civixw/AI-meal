@@ -25,7 +25,7 @@ fun MealCard(
     mealType: MealType,
     recipe: Recipe?,
     isCompleted: Boolean,
-    onRecommend: () -> Unit,
+    onRecommend: (MealType) -> Unit,
     onView: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -96,7 +96,7 @@ fun MealCard(
             }
         }
         // Actionable state - no recipe yet, can recommend (dashed border)
-        recipe == null && mealType != MealType.DINNER -> {
+        recipe == null -> {
             Surface(
                 modifier = modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -118,7 +118,7 @@ fun MealCard(
                     )
                     Spacer(Modifier.height(12.dp))
                     Button(
-                        onClick = onRecommend,
+                        onClick = { onRecommend(mealType) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(24.dp),
                         colors = ButtonDefaults.buttonColors(

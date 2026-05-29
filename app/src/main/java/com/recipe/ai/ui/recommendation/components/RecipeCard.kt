@@ -1,5 +1,6 @@
 package com.recipe.ai.ui.recommendation.components
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
@@ -12,17 +13,14 @@ import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.recipe.ai.R
-import java.io.File
 import androidx.compose.ui.unit.dp
 import com.recipe.ai.domain.model.Recipe
 import com.recipe.ai.domain.model.RecipeDifficulty
@@ -74,34 +72,21 @@ fun RecipeCard(
                     .aspectRatio(4f / 3f)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
-                val imageModel = when {
-                    recipe.imageLocalPath != null -> File(recipe.imageLocalPath)
-                    recipe.imageUrl != null -> ImageRequest.Builder(LocalContext.current)
-                        .data(recipe.imageUrl)
-                        .crossfade(true)
-                        .build()
-                    else -> null
-                }
+                val placeholderDrawables = listOf(
+                    R.drawable.placeholder_food_1,
+                    R.drawable.placeholder_food_2,
+                    R.drawable.placeholder_food_3,
+                    R.drawable.placeholder_food_4,
+                    R.drawable.placeholder_food_5
+                )
+                val drawable = placeholderDrawables[Math.abs(recipe.id.toInt()) % placeholderDrawables.size]
 
-                if (imageModel != null) {
-                    AsyncImage(
-                        model = imageModel,
-                        contentDescription = recipe.name,
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Crop,
-                        placeholder = painterResource(R.drawable.ic_recipe_placeholder),
-                        error = painterResource(R.drawable.ic_recipe_placeholder)
-                    )
-                } else {
-                    Icon(
-                        imageVector = Icons.Outlined.Restaurant,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                            .size(48.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                    )
-                }
+                Image(
+                    painter = painterResource(drawable),
+                    contentDescription = recipe.name,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.Crop
+                )
 
                 // 标签
                 tag?.let {

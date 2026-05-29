@@ -56,10 +56,10 @@ fun RecipeSuggestion.toDomain(source: String = "ai_smart"): com.recipe.ai.domain
         carbs = nutrients.carbs.toFloat(),
         fat = nutrients.fat.toFloat(),
         cookTime = cook_time,
-        difficulty = when (difficulty) {
-            "简单" -> RecipeDifficulty.EASY
-            "中等" -> RecipeDifficulty.MEDIUM
-            "复杂" -> RecipeDifficulty.HARD
+        difficulty = when (difficulty.lowercase()) {
+            "简单", "easy" -> RecipeDifficulty.EASY
+            "中等", "medium", "普通" -> RecipeDifficulty.MEDIUM
+            "复杂", "hard", "困难" -> RecipeDifficulty.HARD
             else -> RecipeDifficulty.EASY
         },
         ingredients = ingredients.map {

@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="300dp"
+    android:viewportWidth="400"
+    android:viewportHeight="300">
+    <!-- Warm red background -->
+    <path
+        android:fillColor="#FFEBEE"
+        android:pathData="M0,0h400v300H0z"/>
+    <!-- Plate -->
+    <path
+        android:fillColor="#FFCDD2"
+        android:pathData="M200,170m-80,0a80,80 0,1 1,160 0a80,80 0,1 1,-160 0"/>
+    <!-- Meat piece -->
+    <path
+        android:fillColor="#D32F2F"
+        android:pathData="M165,155 Q200,130 235,155 Q230,180 200,185 Q170,180 165,155Z"/>
+    <!-- Grill marks -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#B71C1C"
+        android:strokeWidth="2"
+        android:pathData="M175,150 L185,175"/>
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#B71C1C"
+        android:strokeWidth="2"
+        android:pathData="M195,145 L205,175"/>
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#B71C1C"
+        android:strokeWidth="2"
+        android:pathData="M215,150 L225,175"/>
+    <!-- Side veggies -->
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M150,170 Q155,155 160,170 Q155,165 150,170Z"/>
+    <path
+        android:fillColor="#FF9800"
+        android:pathData="M240,165m-8,0a8,8 0,1 1,16 0a8,8 0,1 1,-16 0"/>
+</vector>

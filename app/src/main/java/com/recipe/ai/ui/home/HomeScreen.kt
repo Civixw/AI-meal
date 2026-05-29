@@ -28,13 +28,70 @@ import com.recipe.ai.ui.home.components.MealCard
 @Composable
 fun HomeScreen(
     onCameraClick: () -> Unit,
-    onRecommendClick: () -> Unit,
+    onRecommendClick: (MealType) -> Unit,
     onRecipeClick: (Long, MealType) -> Unit,
     onHistoryClick: () -> Unit,
     onSettingsClick: () -> Unit,
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsState()
+
+    // 弹窗状态：当前推荐的餐次已完成时，显示下一餐推荐
+    var completedDialogTarget by remember { mutableStateOf<MealType?>(null) }
+
+    fun handleRecommend(requested: MealType) {
+        val isCompleted = state.meals.any { (type, recipe) -> type == requested && recipe != null }
+        if (isCompleted) {
+            completedDialogTarget = requested
+        } else {
+            onRecommendClick(requested)
+        }
+    }
+
+    fun nextMealAfter(current: MealType): MealType? {
+        val order = listOf(MealType.BREAKFAST, MealType.LUNCH, MealType.DINNER)
+        val idx = order.indexOf(current)
+        return order.drop(idx + 1).firstOrNull { next ->
+            state.meals.none { (type, recipe) -> type == next && recipe != null }
+        }
+    }
+
+    // 已完成弹窗
+    completedDialogTarget?.let { completed ->
+        val mealName = when (completed) {
+            MealType.BREAKFAST -> "早餐"; MealType.LUNCH -> "午餐"; MealType.DINNER -> "晚餐"
+        }
+        val next = nextMealAfter(completed)
+        val nextName = when (next) {
+            MealType.BREAKFAST -> "早餐推荐"; MealType.LUNCH -> "午餐推荐"; MealType.DINNER -> "晚餐推荐"
+            null -> null
+        }
+        AlertDialog(
+            onDismissRequest = { completedDialogTarget = null },
+            confirmButton = {
+                if (next != null) {
+                    Button(
+                        onClick = { completedDialogTarget = null; onRecommendClick(next) },
+                        shape = RoundedCornerShape(24.dp)
+                    ) { Text(nextName!!) }
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { completedDialogTarget = null }) { Text("关闭") }
+            },
+            title = null,
+            text = {
+                Text(
+                    text = if (next != null) "今天的${mealName}已经完成了，需要看看${when (next) {
+                        MealType.BREAKFAST -> "早餐"; MealType.LUNCH -> "午餐"; MealType.DINNER -> "晚餐"
+                    }}推荐吗？"
+                    else "今天的三餐都已完成，做得真棒！",
+                    style = MaterialTheme.typography.titleMedium
+                )
+            },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest
+        )
+    }
 
     Scaffold(
         topBar = {
@@ -161,7 +218,7 @@ fun HomeScreen(
                             mealType = mealType,
                             recipe = recipe,
                             isCompleted = recipe != null,
-                            onRecommend = onRecommendClick,
+                            onRecommend = { handleRecommend(it) },
                             onView = { recipe?.let { onRecipeClick(it.id, mealType) } }
                         )
                     }
@@ -285,7 +342,16 @@ fun HomeScreen(
                         }
                     }
                     Surface(
-                        onClick = onRecommendClick,
+                        onClick = {
+                            val now = java.time.LocalTime.now()
+                            val minutes = now.hour * 60 + now.minute
+                            val mealType = when {
+                                minutes < 10 * 60 + 30 -> MealType.BREAKFAST
+                                minutes < 16 * 60 + 30 -> MealType.LUNCH
+                                else -> MealType.DINNER
+                            }
+                            handleRecommend(mealType)
+                        },
                         shape = RoundedCornerShape(28.dp),
                         color = MaterialTheme.colorScheme.primaryContainer,
                         shadowElevation = 8.dp

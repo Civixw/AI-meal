@@ -1,0 +1,41 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="400dp"
+    android:height="300dp"
+    android:viewportWidth="400"
+    android:viewportHeight="300">
+    <!-- Light purple background -->
+    <path
+        android:fillColor="#F3E5F5"
+        android:pathData="M0,0h400v300H0z"/>
+    <!-- Plate -->
+    <path
+        android:fillColor="#E1BEE7"
+        android:pathData="M200,170m-80,0a80,80 0,1 1,160 0a80,80 0,1 1,-160 0"/>
+    <!-- Fruit - orange -->
+    <path
+        android:fillColor="#FF9800"
+        android:pathData="M175,155m-18,0a18,18 0,1 1,36 0a18,18 0,1 1,-36 0"/>
+    <path
+        android:fillColor="#F57C00"
+        android:pathData="M175,140 Q177,137 175,135"/>
+    <!-- Fruit - apple -->
+    <path
+        android:fillColor="#F44336"
+        android:pathData="M215,150m-16,0a16,16 0,1 1,32 0a16,16 0,1 1,-32 0"/>
+    <path
+        android:fillColor="#4CAF50"
+        android:pathData="M215,135 Q218,130 220,135"/>
+    <!-- Fruit - grape -->
+    <path
+        android:fillColor="#9C27B0"
+        android:pathData="M195,185m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0"/>
+    <path
+        android:fillColor="#9C27B0"
+        android:pathData="M185,190m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0"/>
+    <path
+        android:fillColor="#9C27B0"
+        android:pathData="M205,190m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0"/>
+    <path
+        android:fillColor="#9C27B0"
+        android:pathData="M195,195m-7,0a7,7 0,1 1,14 0a7,7 0,1 1,-14 0"/>
+</vector>

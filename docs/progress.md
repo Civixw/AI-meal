@@ -271,6 +271,25 @@ app/src/main/java/com/recipe/ai/
 
 ## 最近更新
 
+### 2026-05-28 推荐系统优化与 Bug 修复
+
+多项推荐系统改进和问题修复：
+
+| 改动 | 文件 |
+|------|------|
+| BMR 公式从 Harris-Benedict 换成 Mifflin-St Jeor | `CalorieEstimator.kt` |
+| 首页热量目标实时更新（用 flatMapLatest 监听档案变化） | `HomeViewModel.kt` |
+| 推荐 Prompt 增加已摄入热量和本餐预算 | `PromptBuilder.kt` |
+| 推荐 ViewModel 计算热量预算（早30%/午40%/晚30%） | `RecommendationViewModel.kt` |
+| 删除 PromptBuilder 重复的 estimateDailyCalories 方法 | `PromptBuilder.kt` |
+| 推荐增加餐次类型引导（早餐清淡/午餐正餐/晚餐适量） | `PromptBuilder.kt` |
+| 推荐页面返回不再自动重新推荐（hasLoaded 标记） | `RecommendationViewModel.kt` |
+| 晚餐卡片不再显示"稍后可用"，三餐均可推荐 | `MealCard.kt` |
+| 菜谱图片兜底：Unsplash 失败时显示内置食物插画 | `RecipeCard.kt`, `RecipeDetailScreen.kt` |
+| 新增 5 张食物主题矢量占位图 | `drawable/placeholder_food_*.xml` |
+| ImageCacheManager 请求添加 User-Agent header | `ImageCacheManager.kt` |
+| UnsplashApi 请求添加 User-Agent header，删除无用兜底 URL | `UnsplashApi.kt` |
+
 ### 2026-05-28 菜谱详情页实现
 
 实现完整的菜谱详情页，从首页或推荐页进入，支持查看营养、食材、步骤并标记餐次完成。

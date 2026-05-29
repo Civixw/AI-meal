@@ -9,6 +9,7 @@ import com.recipe.ai.domain.repository.UserRepository
 import com.recipe.ai.domain.usecase.CalorieEstimator
 import com.recipe.ai.domain.usecase.NutritionTracker
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -41,40 +42,44 @@ class HomeViewModel @Inject constructor(
         loadData()
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun loadData() {
         viewModelScope.launch {
             val today = LocalDate.now().toString()
-            val profile = userRepository.userProfile.first()
-            val dailyNeed = profile?.let { calorieEstimator.estimateDailyNeed(it) } ?: 2000
 
-            mealRepository.getMealsByDate(today).collect { records ->
-                val meals = mutableListOf<Pair<MealType, Recipe?>>()
-                val completedRecipes = mutableListOf<Recipe>()
+            userRepository.userProfile.flatMapLatest { profile ->
+                val dailyNeed = profile?.let { calorieEstimator.estimateDailyNeed(it) } ?: 2000
+                mealRepository.getMealsByDate(today).map { records ->
+                    val meals = mutableListOf<Pair<MealType, Recipe?>>()
+                    val completedRecipes = mutableListOf<Recipe>()
 
-                for (mealType in MealType.entries) {
-                    val record = records.find { it.mealType == mealType }
-                    val recipe = record?.let { recipeRepository.getRecipeById(it.recipeId) }
-                    meals.add(mealType to recipe)
-                    if (record?.isCompleted == true && recipe != null) {
-                        completedRecipes.add(recipe)
+                    for (mealType in MealType.entries) {
+                        val record = records.find { it.mealType == mealType }
+                        val recipe = record?.let { recipeRepository.getRecipeById(it.recipeId) }
+                        meals.add(mealType to recipe)
+                        if (record?.isCompleted == true && recipe != null) {
+                            completedRecipes.add(recipe)
+                        }
                     }
-                }
 
-                val nutrition = nutritionTracker.calculateDailyTotal(completedRecipes)
-                val hour = LocalTime.now().hour
-                val greeting = when {
-                    hour < 12 -> "早上好"; hour < 18 -> "下午好"; else -> "晚上好"
-                }
+                    val nutrition = nutritionTracker.calculateDailyTotal(completedRecipes)
+                    val hour = LocalTime.now().hour
+                    val greeting = when {
+                        hour < 12 -> "早上好"; hour < 18 -> "下午好"; else -> "晚上好"
+                    }
 
-                _state.value = HomeState(
-                    greeting = greeting,
-                    date = today,
-                    dailyCalorieGoal = dailyNeed,
-                    eatenCalories = nutrition.totalCalories,
-                    remainingCalories = calorieEstimator.estimateRemaining(nutrition.totalCalories, dailyNeed),
-                    meals = meals,
-                    isLoading = false
-                )
+                    HomeState(
+                        greeting = greeting,
+                        date = today,
+                        dailyCalorieGoal = dailyNeed,
+                        eatenCalories = nutrition.totalCalories,
+                        remainingCalories = calorieEstimator.estimateRemaining(nutrition.totalCalories, dailyNeed),
+                        meals = meals,
+                        isLoading = false
+                    )
+                }
+            }.collect { state ->
+                _state.value = state
             }
         }
     }

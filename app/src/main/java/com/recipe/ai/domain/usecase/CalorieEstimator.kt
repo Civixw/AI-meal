@@ -7,9 +7,9 @@ class CalorieEstimator @Inject constructor() {
 
     fun estimateDailyNeed(profile: UserProfile): Int {
         val bmr = if (profile.gender == Gender.FEMALE) {
-            447.593 + (9.247 * profile.weightKg) + (3.098 * profile.heightCm) - (4.330 * profile.age)
+            (10 * profile.weightKg) + (6.25 * profile.heightCm) - (5 * profile.age) - 161
         } else {
-            88.362 + (13.397 * profile.weightKg) + (4.799 * profile.heightCm) - (5.677 * profile.age)
+            (10 * profile.weightKg) + (6.25 * profile.heightCm) - (5 * profile.age) + 5
         }
         val tdee = bmr * profile.activityLevel.multiplier
         return when (profile.healthGoal) {

@@ -1,6 +1,7 @@
 package com.recipe.ai.ui.detail
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -21,18 +22,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
-import coil.request.ImageRequest
 import com.recipe.ai.R
 import com.recipe.ai.domain.model.MealType
 import com.recipe.ai.domain.model.RecipeDifficulty
-import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -156,31 +153,21 @@ fun RecipeDetailScreen(
                             .aspectRatio(16f / 9f)
                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     ) {
-                        val imageModel = when {
-                            recipe.imageLocalPath != null -> File(recipe.imageLocalPath)
-                            recipe.imageUrl != null -> ImageRequest.Builder(LocalContext.current)
-                                .data(recipe.imageUrl)
-                                .crossfade(true)
-                                .build()
-                            else -> null
-                        }
+                        val placeholderDrawables = listOf(
+                            R.drawable.placeholder_food_1,
+                            R.drawable.placeholder_food_2,
+                            R.drawable.placeholder_food_3,
+                            R.drawable.placeholder_food_4,
+                            R.drawable.placeholder_food_5
+                        )
+                        val drawable = placeholderDrawables[Math.abs(recipe.id.toInt()) % placeholderDrawables.size]
 
-                        if (imageModel != null) {
-                            AsyncImage(
-                                model = imageModel,
-                                contentDescription = recipe.name,
-                                modifier = Modifier.fillMaxSize(),
-                                contentScale = ContentScale.Crop,
-                                placeholder = painterResource(R.drawable.ic_recipe_placeholder),
-                                error = painterResource(R.drawable.ic_recipe_placeholder)
-                            )
-                        } else {
-                            Icon(
-                                Icons.Outlined.Restaurant, null,
-                                modifier = Modifier.align(Alignment.Center).size(64.dp),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f)
-                            )
-                        }
+                        Image(
+                            painter = painterResource(drawable),
+                            contentDescription = recipe.name,
+                            modifier = Modifier.fillMaxSize(),
+                            contentScale = ContentScale.Crop
+                        )
 
                         // Gradient overlay at bottom of image
                         Box(

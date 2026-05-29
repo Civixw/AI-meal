@@ -21,7 +21,11 @@ class ImageCacheManager @Inject constructor(
             if (!cacheDir.exists()) cacheDir.mkdirs()
             val file = File(cacheDir, "${recipeId}.jpg")
 
-            val request = Request.Builder().url(imageUrl).get().build()
+            val request = Request.Builder()
+                .url(imageUrl)
+                .addHeader("User-Agent", "AiRecipe/1.0")
+                .get()
+                .build()
             val response = client.newCall(request).execute()
             if (!response.isSuccessful) return@withContext null
 

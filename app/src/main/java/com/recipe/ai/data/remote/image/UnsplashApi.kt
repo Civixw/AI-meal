@@ -26,6 +26,7 @@ class UnsplashApi @Inject constructor(
             val request = Request.Builder()
                 .url(url)
                 .addHeader("Authorization", "Client-ID $ACCESS_KEY")
+                .addHeader("User-Agent", "AiRecipe/1.0")
                 .get()
                 .build()
 
