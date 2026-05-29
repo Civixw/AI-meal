@@ -47,7 +47,8 @@ $mealStyle
 可用食材：${ingredients ?: "自由推荐"}$historyLine
 注意：每道菜的热量应控制在本餐预算范围内，确保全天热量不超过目标。reason 字段只写推荐理由（如营养搭配、口味偏好），不要提到"避免重复"或列出了哪些被排除的菜品。
 返回 3 道菜，难度分别为简单、中等、复杂各一道。
-返回 JSON：{"recipes":[{"name":"","calories":0,"nutrients":{"protein":0,"carbs":0,"fat":0},"cook_time":"","difficulty":"简单","ingredients":[{"name":"","amount":""}],"steps":[""],"tips":"","servings":1,"health_label":""},{"name":"","calories":0,"nutrients":{"protein":0,"carbs":0,"fat":0},"cook_time":"","difficulty":"中等","ingredients":[{"name":"","amount":""}],"steps":[""],"tips":"","servings":1,"health_label":""},{"name":"","calories":0,"nutrients":{"protein":0,"carbs":0,"fat":0},"cook_time":"","difficulty":"复杂","ingredients":[{"name":"","amount":""}],"steps":[""],"tips":"","servings":1,"health_label":""}],"reason":""}
+注意：对于适量、少许等模糊用量，根据菜品语境给出合理估算克数。amount 字段显示为"2个(100g)"的格式（用量+括号内克数）。
+返回 JSON：{"recipes":[{"name":"","calories":0,"nutrients":{"protein":0,"carbs":0,"fat":0},"cook_time":"","difficulty":"简单","ingredients":[{"name":"","amount":"","grams":0,"calories":0}],"steps":[""],"tips":"","servings":1,"health_label":""},{"name":"","calories":0,"nutrients":{"protein":0,"carbs":0,"fat":0},"cook_time":"","difficulty":"中等","ingredients":[{"name":"","amount":"","grams":0,"calories":0}],"steps":[""],"tips":"","servings":1,"health_label":""},{"name":"","calories":0,"nutrients":{"protein":0,"carbs":0,"fat":0},"cook_time":"","difficulty":"复杂","ingredients":[{"name":"","amount":"","grams":0,"calories":0}],"steps":[""],"tips":"","servings":1,"health_label":""}],"reason":""}
 只返回 JSON。"""
     }
 }
